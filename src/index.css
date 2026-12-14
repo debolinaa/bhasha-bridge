@@ -1,0 +1,157 @@
+@import "tailwindcss";
+
+:root {
+  /* Surfaces */
+  --background: #f3efe7;
+  --foreground: #1c2420;
+  --card: #ffffff;
+  --card-foreground: #1c2420;
+  --surface-subtle: #f7f4ed;
+  --sidebar: #eae5da;
+  --sidebar-foreground: #1c2420;
+  --sidebar-border: #dcd6c8;
+
+  /* Chat Surfaces */
+  --chat-canvas: #ece8de;
+  --chat-broadcast: #f4f8f5;
+  --chat-broadcast-border: #b8d1c4;
+
+  /* Brand — Deep Forest Green & Muted Teal */
+  --primary: #1b4d3e;
+  --primary-hover: #143c30;
+  --primary-foreground: #ffffff;
+  --primary-soft: #e7f1ec;
+
+  --secondary: #ede8dd;
+  --secondary-foreground: #27342e;
+
+  --accent: #e5f0eb;
+  --accent-foreground: #17463a;
+
+  --teal: #2a6a60;
+  --teal-soft: #e4f1ee;
+
+  /* Semantic */
+  --muted: #ede8dd;
+  --muted-foreground: #4c5952;
+  --border: #ddd7ca;
+  --input: #cfc8ba;
+  --ring: #1b4d3e;
+
+  --whatsapp: #1d6b43;
+  --whatsapp-hover: #155635;
+  --whatsapp-soft: #e7f4ec;
+
+  --warning-bg: #fcf5e6;
+  --warning-border: #e6cfa0;
+  --warning-text: #744a08;
+
+  --destructive: #a93226;
+  --destructive-bg: #fdf2f2;
+  --destructive-border: #ecc1bd;
+  --destructive-foreground: #ffffff;
+
+  --success: #1f6a46;
+  --success-bg: #ebf6ef;
+  --success-border: #bddcc8;
+
+  --radius: 0.5rem;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-surface-subtle: var(--surface-subtle);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-chat-canvas: var(--chat-canvas);
+  --color-chat-broadcast: var(--chat-broadcast);
+  --color-chat-broadcast-border: var(--chat-broadcast-border);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-soft: var(--primary-soft);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-teal: var(--teal);
+  --color-teal-soft: var(--teal-soft);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-whatsapp: var(--whatsapp);
+  --color-whatsapp-hover: var(--whatsapp-hover);
+  --color-whatsapp-soft: var(--whatsapp-soft);
+  --color-warning-bg: var(--warning-bg);
+  --color-warning-border: var(--warning-border);
+  --color-warning-text: var(--warning-text);
+  --color-destructive: var(--destructive);
+  --color-destructive-bg: var(--destructive-bg);
+  --color-destructive-border: var(--destructive-border);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-success: var(--success);
+  --color-success-bg: var(--success-bg);
+  --color-success-border: var(--success-border);
+
+  --font-sans: "Plus Jakarta Sans", "Noto Sans Devanagari", "Noto Sans Bengali", system-ui, -apple-system, sans-serif;
+  --font-hindi: "Noto Sans Devanagari", "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-bengali: "Noto Sans Bengali", "Plus Jakarta Sans", system-ui, sans-serif;
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+
+  html {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: var(--background);
+    color: var(--foreground);
+    line-height: 1.55;
+  }
+
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  a[href],
+  select:not(:disabled) {
+    cursor: pointer;
+  }
+
+  /* High-visibility keyboard focus rings */
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+
+/* Script-specific line height and typography for Indian scripts */
+.script-en {
+  font-family: var(--font-sans);
+  line-height: 1.62;
+}
+
+.script-hi {
+  font-family: var(--font-hindi);
+  line-height: 1.78;
+}
+
+.script-bn {
+  font-family: var(--font-bengali);
+  line-height: 1.78;
+}
