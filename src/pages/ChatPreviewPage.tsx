@@ -6,7 +6,6 @@ import type {
 import {
   AlertTriangle,
   BookOpen,
-  CheckCircle2,
   ExternalLink,
   Megaphone,
   MessageCircle,
@@ -18,9 +17,7 @@ import {
   type DemoLoadMode,
 } from '@/components/DemoControlBanner'
 import { Alert } from '@/components/ui/alert'
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 
 interface ChatPreviewPageProps {
   config: AssistantConfig
@@ -47,154 +44,156 @@ export function ChatPreviewPage({
   const draftCount = entries.filter((e) => e.status === 'draft').length
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       {/* Header */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-bold tracking-[-0.02em] text-foreground">
-            Chatbot Preview
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div className="space-y-1.5">
+          <h1 className="type-page-title text-[28px] sm:text-[32px] text-foreground">
+            WhatsApp Chatbot Preview
           </h1>
-          <p className="mt-1 text-[15px] text-muted-foreground max-w-2xl">
-            Test real Gemini-powered multilingual conversations grounded in both
-            your permanent Knowledge Base and your live published Community
+          <p className="text-[13.5px] text-muted-foreground max-w-2xl">
+            Test live Gemini-powered multilingual WhatsApp Chatbot conversations
+            grounded in your published Knowledge Base and active Community
             Updates.
           </p>
         </div>
 
-        <div className="flex flex-wrap gap-2 shrink-0">
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
           <Button variant="outline" size="sm" onClick={onGoToAssistantSettings}>
-            <Settings2 className="h-4 w-4" />
+            <Settings2 className="h-3.5 w-3.5" />
             Configure
           </Button>
           <Button size="sm" onClick={onOpenPublicView}>
-            <ExternalLink className="h-4 w-4" />
-            Open Public /chat View
+            Open Public /chat
+            <ExternalLink className="h-3.5 w-3.5" />
           </Button>
         </div>
       </div>
 
-      {publishedEntries.length === 0 && communityUpdates.length === 0 ? (
-        <Alert variant="warning">
-          <AlertTriangle className="h-5 w-5 shrink-0 mt-0.5" />
-          <div className="flex-1 space-y-2">
-            <p className="font-semibold">
-              No published knowledge or community updates yet
-            </p>
-            <p className="text-xs leading-relaxed">
-              The assistant will safely state that no approved information is
-              available until you publish a knowledge entry or community
-              announcement. Load the Hope Foundation (Kolkata) demo below to
-              explore 5 comprehensive programmes and live announcements.
-            </p>
-          </div>
-        </Alert>
-      ) : null}
+      {publishedEntries.length === 0 && communityUpdates.length === 0 && (
+        <>
+          <Alert variant="warning">
+            <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
+            <div className="space-y-0.5">
+              <p className="font-semibold">
+                No published knowledge or community updates yet
+              </p>
+              <p className="text-[12.5px]">
+                The assistant safely refuses unknown questions until you publish
+                programme entries or load the Hope Foundation demo below.
+              </p>
+            </div>
+          </Alert>
+          <DemoControlBanner
+            entries={entries}
+            onLoadDemo={onLoadHopeDemo}
+            compact
+          />
+        </>
+      )}
 
-      <DemoControlBanner entries={entries} onLoadDemo={onLoadHopeDemo} compact />
-
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start">
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_280px] items-start">
         <AssistantChat
           config={config}
           publishedEntries={publishedEntries}
           communityUpdates={communityUpdates}
         />
 
-        {/* Grounding & Channel Sidebar */}
-        <aside className="space-y-4">
-          <Card>
-            <CardHeader className="pb-2">
-              <CardTitle className="text-sm flex items-center gap-2">
-                <CheckCircle2 className="h-4 w-4 text-primary" />
-                Active Grounding Context
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-3 text-xs text-muted-foreground">
+        {/* Grounding Inspector Rail */}
+        <aside className="rounded-[14px] border border-chat-broadcast-border/80 bg-card shadow-[0_1px_3px_rgba(28,36,30,0.06)] divide-y divide-border overflow-hidden lg:sticky lg:top-[72px]">
+          <div className="bg-primary-soft/65 px-4 py-2.5">
+            <p className="text-[12px] font-semibold text-primary">
+              Active Grounding Context
+            </p>
+          </div>
+          <div className="p-4 space-y-1.5 text-[12.5px]">
               <div className="flex items-center justify-between">
-                <span>Published programmes</span>
-                <Badge variant="success">{publishedEntries.length}</Badge>
+                <span className="text-muted-foreground">
+                  Published programmes
+                </span>
+                <span className="font-semibold text-foreground tabular-nums">
+                  {publishedEntries.length}
+                </span>
               </div>
               <div className="flex items-center justify-between">
-                <span>Live community updates</span>
-                <Badge variant="teal">{communityUpdates.length}</Badge>
+                <span className="text-muted-foreground">Live broadcasts</span>
+                <span className="font-semibold text-primary tabular-nums">
+                  {communityUpdates.length}
+                </span>
               </div>
               <div className="flex items-center justify-between">
-                <span>Draft entries excluded</span>
-                <Badge variant="secondary">{draftCount}</Badge>
+                <span className="text-muted-foreground">Drafts excluded</span>
+                <span className="font-medium text-subtle-foreground tabular-nums">
+                  {draftCount}
+                </span>
               </div>
+          </div>
 
-              {communityUpdates.length > 0 && (
-                <div className="border-t border-border pt-2.5 space-y-1.5">
-                  <p className="font-semibold text-foreground flex items-center gap-1.5">
-                    <Megaphone className="h-3.5 w-3.5 text-teal" />
-                    Live Published Updates:
-                  </p>
-                  <ul className="space-y-1 list-disc pl-4">
-                    {communityUpdates.map((u) => (
-                      <li key={u.id} className="text-foreground/85">
-                        {u.title}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-
-              {publishedEntries.length > 0 && (
-                <div className="border-t border-border pt-2.5 space-y-1.5">
-                  <p className="font-semibold text-foreground flex items-center gap-1.5">
-                    <BookOpen className="h-3.5 w-3.5 text-primary" />
-                    Permanent Knowledge:
-                  </p>
-                  <ul className="space-y-1 list-disc pl-4">
-                    {publishedEntries.map((entry) => (
-                      <li key={entry.id} className="text-foreground/85">
-                        {entry.title}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-
-              <div className="flex flex-col gap-2 pt-1">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="w-full"
+          {communityUpdates.length > 0 && (
+            <div className="p-4 space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-foreground">
+                  <Megaphone className="h-3.5 w-3.5 text-primary" />
+                  Live Broadcasts
+                </span>
+                <button
+                  type="button"
                   onClick={onGoToUpdates}
+                  className="text-[11.5px] font-medium text-primary hover:underline"
                 >
-                  <Megaphone className="h-3.5 w-3.5" />
-                  Manage Community Updates
-                </Button>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="w-full"
-                  onClick={onGoToKnowledgeBase}
-                >
-                  <BookOpen className="h-3.5 w-3.5" />
-                  Manage Knowledge Base
-                </Button>
+                  Manage
+                </button>
               </div>
-            </CardContent>
-          </Card>
+              <ul className="space-y-1 text-[12px] text-muted-foreground">
+                {communityUpdates.map((u) => (
+                  <li key={u.id} className="truncate">
+                    · {u.title}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
 
-          <Card>
-            <CardHeader className="pb-2">
-              <CardTitle className="text-sm flex items-center gap-2">
-                <MessageCircle className="h-4 w-4 text-whatsapp" />
-                Future Channel: WhatsApp Bot
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="text-xs text-muted-foreground leading-relaxed space-y-2">
-              <p>
-                This website chat runs on the shared <code>POST /api/chat</code>{' '}
-                endpoint.
-              </p>
-              <p>
-                Automated WhatsApp Business Platform connection is planned for a
-                future release and is not active in this MVP.
-              </p>
-            </CardContent>
-          </Card>
+          {publishedEntries.length > 0 && (
+            <div className="p-4 space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-foreground">
+                  <BookOpen className="h-3.5 w-3.5 text-primary" />
+                  Knowledge Sources
+                </span>
+                <button
+                  type="button"
+                  onClick={onGoToKnowledgeBase}
+                  className="text-[11.5px] font-medium text-primary hover:underline"
+                >
+                  Edit
+                </button>
+              </div>
+              <ul className="space-y-1 text-[12px] text-muted-foreground">
+                {publishedEntries.map((entry) => (
+                  <li key={entry.id} className="truncate">
+                    · {entry.title}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          <div className="p-4 space-y-1.5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-foreground">
+                <MessageCircle className="h-3.5 w-3.5 text-whatsapp" />
+                WhatsApp Channel
+              </span>
+              <span className="text-[10.5px] font-medium text-subtle-foreground">
+                Planned
+              </span>
+            </div>
+            <p className="text-[11.5px] text-muted-foreground leading-relaxed">
+              Future release: connect a WhatsApp Business number to reuse this
+              same <code>/api/chat</code> engine and approved sources.
+            </p>
+          </div>
         </aside>
       </div>
     </div>

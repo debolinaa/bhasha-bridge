@@ -3,28 +3,28 @@ import { cva, type VariantProps } from 'class-variance-authority'
 import { cn } from '@/lib/utils'
 
 const buttonVariants = cva(
-  'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0',
+  'inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-[8px] text-[13px] font-medium tracking-[-0.005em] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-45 [&_svg]:pointer-events-none [&_svg]:size-3.5 [&_svg]:shrink-0',
   {
     variants: {
       variant: {
         default:
-          'bg-primary text-primary-foreground shadow-xs hover:bg-primary-hover',
+          'bg-forest-800 text-primary-foreground shadow-[0_1px_2px_rgba(13,58,41,0.2)] hover:bg-forest-900',
         secondary:
-          'bg-secondary text-secondary-foreground border border-border hover:bg-[#e8e3d7]',
+          'bg-neutral-300/80 text-secondary-foreground border border-border hover:bg-neutral-300',
         outline:
-          'border border-input bg-card text-foreground hover:bg-muted',
+          'border border-input bg-card text-foreground shadow-[0_1px_1px_rgba(20,30,24,0.03)] hover:bg-neutral-100 hover:border-neutral-500',
         ghost:
-          'text-foreground hover:bg-muted',
+          'text-muted-foreground hover:bg-neutral-300/65 hover:text-foreground',
         destructive:
-          'bg-destructive text-destructive-foreground shadow-xs hover:bg-[#8e291f]',
+          'bg-destructive text-destructive-foreground shadow-[0_1px_2px_rgba(192,57,43,0.2)] hover:bg-[#a63125]',
         destructiveOutline:
-          'border border-destructive-border bg-destructive-bg text-destructive hover:bg-[#fae4e4]',
+          'border border-destructive-border bg-destructive-bg text-destructive hover:bg-[#fae4e2]',
       },
       size: {
-        default: 'h-10 px-4 py-2',
-        sm: 'h-9 px-3 text-[13px]',
-        lg: 'h-11 px-5 text-[15px]',
-        icon: 'h-9 w-9',
+        default: 'h-9 px-3.5',
+        sm: 'h-8 px-2.5 text-[12.5px]',
+        lg: 'h-10 px-4 text-[13.5px]',
+        icon: 'h-8 w-8',
       },
     },
     defaultVariants: {

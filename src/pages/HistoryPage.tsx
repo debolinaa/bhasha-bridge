@@ -1,22 +1,22 @@
 import { useMemo, useState } from 'react'
 import {
-  ArrowRight,
   Check,
-  Clock,
+  ChevronDown,
+  ChevronUp,
   Copy,
-  Eye,
-  EyeOff,
-  FilePlus2,
-  FolderClock,
+  PenSquare,
   Search,
   Trash2,
 } from 'lucide-react'
-import { Badge } from '@/components/ui/badge'
+import { BhashaMascot } from '@/components/BhashaMascot'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { ANNOUNCEMENT_CATEGORIES, LANGUAGE_MAP } from '@/lib/constants'
 import { copyTextToClipboard, formatDisplayDate } from '@/lib/share'
+import {
+  getAnnouncementStatusMeta,
+  isAnnouncementActiveForChatbot,
+} from '@/lib/updates'
 import { cn } from '@/lib/utils'
 import type { Announcement, AnnouncementCategory } from '@/types/announcement'
 
@@ -68,344 +68,314 @@ export function HistoryPage({
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       {/* Header */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-bold tracking-[-0.02em] text-foreground">
+        <div className="space-y-1.5">
+          <h1 className="type-page-title text-[28px] sm:text-[32px] text-foreground">
             Announcement History
           </h1>
-          <p className="mt-1 text-[15px] text-muted-foreground">
-            Reopen previous announcements, preview translations, copy messages,
-            or share them to your Community Chatbot.
+          <p className="text-[13.5px] text-muted-foreground">
+            Browse saved announcements, preview or copy translations, and reopen
+            any draft to share to your WhatsApp Chatbot.
           </p>
         </div>
 
-        <Button onClick={onCreateNew} className="w-full sm:w-auto">
-          <FilePlus2 className="h-4 w-4" />
-          Create New Announcement
+        <Button size="sm" onClick={onCreateNew} className="w-full sm:w-auto">
+          <PenSquare className="h-3.5 w-3.5" />
+          New Announcement
         </Button>
       </div>
 
-      {/* Empty State when no announcements exist */}
       {announcements.length === 0 ? (
-        <Card>
-          <CardContent className="p-8 sm:p-12 text-center space-y-4">
-            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-lg bg-primary-soft text-primary">
-              <FolderClock className="h-6 w-6" />
-            </div>
-            <div className="space-y-1.5 max-w-md mx-auto">
-              <h2 className="text-lg font-semibold text-foreground">
-                Your announcement history is empty
-              </h2>
-              <p className="text-sm text-muted-foreground leading-relaxed">
-                Every announcement and its translations are saved automatically
-                in this browser so your team can reopen, edit, or share them
-                again later.
-              </p>
-            </div>
-            <div className="pt-2">
-              <Button size="lg" onClick={onCreateNew}>
-                <FilePlus2 className="h-4 w-4" />
-                Create Your First Announcement
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
+        <div className="rounded-[14px] border border-border bg-card px-6 py-12 text-center space-y-3 shadow-[0_1px_3px_rgba(28,36,30,0.06)]">
+          <div className="mx-auto flex justify-center">
+            <BhashaMascot character="pothi" mood="idle" size={82} />
+          </div>
+          <div className="space-y-1 max-w-md mx-auto">
+            <h2 className="text-[15px] font-semibold text-foreground">
+              Your announcement history is empty
+            </h2>
+            <p className="text-[13px] text-muted-foreground leading-relaxed">
+              Announcements and their reviewed translations are saved locally in
+              this browser so your team can reuse them anytime.
+            </p>
+          </div>
+          <Button size="default" onClick={onCreateNew}>
+            <PenSquare className="h-3.5 w-3.5" />
+            Create First Announcement
+          </Button>
+        </div>
       ) : (
-        <>
-          {/* Search & Category Filter */}
-          <Card>
-            <CardContent className="p-4 space-y-3">
-              <div className="relative">
-                <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                <Input
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search announcements by title, keyword, or translation..."
-                  aria-label="Search announcement history"
-                  className="pl-10"
-                />
-              </div>
+        <div className="space-y-4">
+          {/* Compact Search & Category Toolbar */}
+          <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+            <div className="relative flex-1 sm:max-w-sm">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-subtle-foreground" />
+              <Input
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search title, message, or translation..."
+                aria-label="Search announcement history"
+                className="pl-8.5"
+              />
+            </div>
 
-              <div
-                className="flex flex-wrap items-center gap-1.5"
-                role="group"
-                aria-label="Filter by category"
+            <div className="flex items-center gap-2">
+              <label
+                htmlFor="history-category-select"
+                className="text-[12px] font-medium text-muted-foreground shrink-0"
               >
-                <button
-                  type="button"
-                  onClick={() => setSelectedCategory('All')}
-                  aria-pressed={selectedCategory === 'All'}
-                  className={cn(
-                    'rounded-md border px-2.5 py-1 text-xs font-semibold transition-colors',
-                    selectedCategory === 'All'
-                      ? 'border-primary bg-primary text-primary-foreground'
-                      : 'border-border bg-card text-muted-foreground hover:bg-muted hover:text-foreground',
-                  )}
-                >
-                  All ({announcements.length})
-                </button>
+                Category
+              </label>
+              <select
+                id="history-category-select"
+                value={selectedCategory}
+                onChange={(e) =>
+                  setSelectedCategory(
+                    e.target.value as AnnouncementCategory | 'All',
+                  )
+                }
+                className="h-9 rounded-[8px] border border-input bg-card px-2.5 text-[13px] text-foreground focus:border-primary focus:outline-none focus:ring-[3px] focus:ring-primary/14"
+              >
+                <option value="All">
+                  All categories ({announcements.length})
+                </option>
                 {ANNOUNCEMENT_CATEGORIES.map((cat) => {
                   const count = announcements.filter(
                     (a) => a.category === cat,
                   ).length
                   if (count === 0) return null
-                  const active = selectedCategory === cat
                   return (
-                    <button
-                      key={cat}
-                      type="button"
-                      onClick={() => setSelectedCategory(cat)}
-                      aria-pressed={active}
-                      className={cn(
-                        'rounded-md border px-2.5 py-1 text-xs font-semibold transition-colors',
-                        active
-                          ? 'border-primary bg-primary text-primary-foreground'
-                          : 'border-border bg-card text-muted-foreground hover:bg-muted hover:text-foreground',
-                      )}
-                    >
+                    <option key={cat} value={cat}>
                       {cat} ({count})
-                    </button>
+                    </option>
                   )
                 })}
-              </div>
-            </CardContent>
-          </Card>
+              </select>
+            </div>
+          </div>
 
-          {/* Results List */}
           {filteredAnnouncements.length === 0 ? (
-            <Card>
-              <CardContent className="p-8 text-center space-y-3">
-                <p className="text-base font-semibold text-foreground">
-                  No announcements match your search
-                </p>
-                <p className="text-sm text-muted-foreground">
-                  Try clearing the search box or choosing &ldquo;All&rdquo;
-                  categories.
-                </p>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => {
-                    setSearchQuery('')
-                    setSelectedCategory('All')
-                  }}
-                >
-                  Clear filters
-                </Button>
-              </CardContent>
-            </Card>
+            <div className="rounded-[14px] border border-border bg-card p-8 text-center space-y-2.5 shadow-[0_1px_3px_rgba(28,36,30,0.06)]">
+              <p className="text-[13.5px] font-medium text-foreground">
+                No announcements match your search
+              </p>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  setSearchQuery('')
+                  setSelectedCategory('All')
+                }}
+              >
+                Clear filters
+              </Button>
+            </div>
           ) : (
-            <div className="space-y-3">
+            <div className="rounded-[14px] border border-border bg-card shadow-[0_1px_3px_rgba(28,36,30,0.06)] divide-y divide-border overflow-hidden">
               {filteredAnnouncements.map((item) => {
                 const isExpanded = expandedId === item.id
                 const isConfirmingDelete = confirmDeleteId === item.id
+                const isLive = isAnnouncementActiveForChatbot(item)
+                const statusMeta = getAnnouncementStatusMeta(item.status)
 
                 return (
-                  <Card key={item.id} className="overflow-hidden">
-                    <div className="p-5 space-y-4">
-                      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                        <div className="min-w-0 space-y-1.5">
-                          <div className="flex flex-wrap items-center gap-2">
-                            <Badge variant="default">{item.category}</Badge>
-                            <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
-                              <Clock className="h-3.5 w-3.5" />
-                              {formatDisplayDate(item.createdAt)}
-                            </span>
+                  <div key={item.id} className="px-4 py-3.5 sm:px-5 transition-colors duration-150 hover:bg-sage-50/55 space-y-3">
+                    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                      <div className="min-w-0 flex-1 space-y-1">
+                        <div className="flex flex-wrap items-center gap-2 text-[12px]">
+                          <span className="inline-flex items-center gap-1.5 font-medium text-foreground">
+                            <span
+                              className={cn(
+                                'h-2 w-2 rounded-full',
+                                isLive
+                                  ? 'bg-success'
+                                  : item.status === 'draft'
+                                    ? 'bg-warning-text'
+                                    : 'bg-subtle-foreground',
+                              )}
+                            />
+                            {isLive ? 'Live' : statusMeta.label}
+                          </span>
+                          <span className="text-subtle-foreground">·</span>
+                          <span className="text-muted-foreground">
+                            {item.category}
+                          </span>
+                          <span className="text-subtle-foreground">·</span>
+                          <span className="text-subtle-foreground">
+                            {formatDisplayDate(item.createdAt)}
+                          </span>
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={() => onOpenAnnouncement(item)}
+                          className="text-left text-[14.5px] font-semibold text-foreground hover:text-primary transition-colors break-words"
+                        >
+                          {item.title}
+                        </button>
+
+                        <div className="flex flex-wrap items-center gap-1.5 text-[11.5px] text-subtle-foreground">
+                          {item.translations.map((tr, idx) => {
+                            const meta = LANGUAGE_MAP[tr.language]
+                            return (
+                              <span
+                                key={tr.language}
+                                className="inline-flex items-center gap-1.5"
+                              >
+                                {idx > 0 && <span>·</span>}
+                                <span className="text-muted-foreground font-medium">
+                                  {meta.name}
+                                </span>
+                              </span>
+                            )
+                          })}
+                        </div>
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          onClick={() =>
+                            setExpandedId(isExpanded ? null : item.id)
+                          }
+                          aria-expanded={isExpanded}
+                        >
+                          {isExpanded ? (
+                            <>
+                              <ChevronUp className="h-3.5 w-3.5" />
+                              Hide
+                            </>
+                          ) : (
+                            <>
+                              <ChevronDown className="h-3.5 w-3.5" />
+                              Preview
+                            </>
+                          )}
+                        </Button>
+
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={() => onOpenAnnouncement(item)}
+                        >
+                          Open
+                        </Button>
+
+                        {!isConfirmingDelete ? (
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon"
+                            onClick={() => setConfirmDeleteId(item.id)}
+                            aria-label={`Delete announcement ${item.title}`}
+                            className="text-subtle-foreground hover:text-destructive hover:bg-destructive-bg"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </Button>
+                        ) : (
+                          <div className="flex items-center gap-1 rounded-[6px] border border-destructive-border bg-destructive-bg px-1.5 py-0.5">
+                            <Button
+                              type="button"
+                              variant="destructive"
+                              size="sm"
+                              className="h-6 px-2 text-[11.5px]"
+                              onClick={() => {
+                                onDeleteAnnouncement(item.id)
+                                setConfirmDeleteId(null)
+                              }}
+                            >
+                              Delete
+                            </Button>
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="sm"
+                              className="h-6 px-1.5 text-[11.5px]"
+                              onClick={() => setConfirmDeleteId(null)}
+                            >
+                              Cancel
+                            </Button>
                           </div>
+                        )}
+                      </div>
+                    </div>
 
-                          <h2 className="text-base font-semibold text-foreground break-words">
-                            {item.title}
-                          </h2>
-
-                          <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-                            <span className="text-xs text-muted-foreground">
-                              Generated:
-                            </span>
-                            {item.translations.map((tr) => {
-                              const meta = LANGUAGE_MAP[tr.language]
-                              return (
-                                <Badge
-                                  key={tr.language}
-                                  variant="secondary"
-                                  className="text-xs font-medium"
-                                >
+                    {isExpanded && (
+                      <div className="border-t border-border pt-3 grid gap-2.5">
+                        {item.translations.map((tr) => {
+                          const meta = LANGUAGE_MAP[tr.language]
+                          const key = `${item.id}-${tr.language}`
+                          const isCopied = copiedKey === key
+                          return (
+                            <div
+                              key={tr.language}
+                              className="rounded-[6px] border border-border bg-surface-subtle p-3.5 space-y-2"
+                            >
+                              <div className="flex items-center justify-between gap-2">
+                                <span className="text-[12px] font-semibold text-foreground">
                                   {meta.name}
                                   {meta.nativeName !== meta.name && (
                                     <span
                                       className={cn(
-                                        'ml-1 opacity-80',
+                                        'ml-1.5 font-normal text-muted-foreground',
                                         meta.scriptClass,
                                       )}
                                     >
-                                      ({meta.nativeName})
+                                      {meta.nativeName}
                                     </span>
                                   )}
-                                </Badge>
-                              )
-                            })}
-                          </div>
-                        </div>
-
-                        <div className="flex flex-wrap items-center gap-2 shrink-0">
-                          <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            onClick={() =>
-                              setExpandedId(isExpanded ? null : item.id)
-                            }
-                            aria-expanded={isExpanded}
-                          >
-                            {isExpanded ? (
-                              <>
-                                <EyeOff className="h-4 w-4" />
-                                Hide Preview
-                              </>
-                            ) : (
-                              <>
-                                <Eye className="h-4 w-4" />
-                                Preview
-                              </>
-                            )}
-                          </Button>
-
-                          <Button
-                            type="button"
-                            size="sm"
-                            onClick={() => onOpenAnnouncement(item)}
-                          >
-                            Open &amp; Share
-                            <ArrowRight className="h-4 w-4" />
-                          </Button>
-
-                          {!isConfirmingDelete ? (
-                            <Button
-                              type="button"
-                              variant="ghost"
-                              size="icon"
-                              onClick={() => setConfirmDeleteId(item.id)}
-                              aria-label={`Delete announcement ${item.title}`}
-                              className="text-muted-foreground hover:text-destructive hover:bg-destructive-bg"
-                            >
-                              <Trash2 className="h-4 w-4" />
-                            </Button>
-                          ) : (
-                            <div className="flex items-center gap-1.5 rounded-md border border-destructive-border bg-destructive-bg px-2 py-1">
-                              <span className="text-xs font-medium text-destructive">
-                                Delete?
-                              </span>
-                              <Button
-                                type="button"
-                                variant="destructive"
-                                size="sm"
-                                className="h-7 px-2.5 text-xs"
-                                onClick={() => {
-                                  onDeleteAnnouncement(item.id)
-                                  setConfirmDeleteId(null)
-                                }}
-                              >
-                                Yes
-                              </Button>
-                              <Button
-                                type="button"
-                                variant="ghost"
-                                size="sm"
-                                className="h-7 px-2 text-xs"
-                                onClick={() => setConfirmDeleteId(null)}
-                              >
-                                Cancel
-                              </Button>
-                            </div>
-                          )}
-                        </div>
-                      </div>
-
-                      {/* Expandable Translation Preview */}
-                      {isExpanded && (
-                        <div className="border-t border-border pt-4 space-y-3">
-                          {item.translations.map((tr) => {
-                            const meta = LANGUAGE_MAP[tr.language]
-                            const key = `${item.id}-${tr.language}`
-                            const isCopied = copiedKey === key
-                            return (
-                              <div
-                                key={tr.language}
-                                className="rounded-md border border-border bg-surface-subtle p-4 space-y-2.5"
-                              >
-                                <div className="flex flex-wrap items-center justify-between gap-2">
-                                  <div className="flex items-center gap-2">
-                                    <span className="text-xs font-bold uppercase tracking-wide text-primary">
-                                      {meta.name}
-                                    </span>
-                                    {meta.nativeName !== meta.name && (
-                                      <span
-                                        className={cn(
-                                          'text-xs font-semibold text-muted-foreground',
-                                          meta.scriptClass,
-                                        )}
-                                      >
-                                        · {meta.nativeName}
-                                      </span>
-                                    )}
-                                    {tr.isEdited && (
-                                      <Badge
-                                        variant="warning"
-                                        className="text-[10.5px]"
-                                      >
-                                        Edited
-                                      </Badge>
-                                    )}
-                                  </div>
-
-                                  <Button
-                                    type="button"
-                                    variant="outline"
-                                    size="sm"
-                                    className={cn(
-                                      'h-8 text-xs',
-                                      isCopied &&
-                                        'border-success-border bg-success-bg text-success',
-                                    )}
-                                    onClick={() =>
-                                      handleQuickCopy(key, tr.editedText)
-                                    }
-                                  >
-                                    {isCopied ? (
-                                      <>
-                                        <Check className="h-3.5 w-3.5" />
-                                        Copied!
-                                      </>
-                                    ) : (
-                                      <>
-                                        <Copy className="h-3.5 w-3.5" />
-                                        Copy
-                                      </>
-                                    )}
-                                  </Button>
-                                </div>
-                                <p
-                                  lang={tr.language}
+                                </span>
+                                <Button
+                                  type="button"
+                                  variant="outline"
+                                  size="sm"
                                   className={cn(
-                                    'whitespace-pre-wrap text-sm text-foreground',
-                                    meta.scriptClass,
+                                    'h-7 px-2 text-[12px]',
+                                    isCopied &&
+                                      'border-success-border bg-success-bg text-success',
                                   )}
+                                  onClick={() =>
+                                    handleQuickCopy(key, tr.editedText)
+                                  }
                                 >
-                                  {tr.editedText}
-                                </p>
+                                  {isCopied ? (
+                                    <>
+                                      <Check className="h-3 w-3" />
+                                      Copied
+                                    </>
+                                  ) : (
+                                    <>
+                                      <Copy className="h-3 w-3" />
+                                      Copy
+                                    </>
+                                  )}
+                                </Button>
                               </div>
-                            )
-                          })}
-                        </div>
-                      )}
-                    </div>
-                  </Card>
+                              <p
+                                lang={tr.language}
+                                className={cn(
+                                  'whitespace-pre-wrap text-[13px] text-foreground',
+                                  meta.scriptClass,
+                                )}
+                              >
+                                {tr.editedText}
+                              </p>
+                            </div>
+                          )
+                        })}
+                      </div>
+                    )}
+                  </div>
                 )
               })}
             </div>
           )}
-        </>
+        </div>
       )}
     </div>
   )

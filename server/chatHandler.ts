@@ -9,6 +9,11 @@ import type {
 import type { AnnouncementCategory, LanguageCode } from '../shared/types.ts'
 import { LlmJsonParseError } from './lib/parseLlmJson.ts'
 import {
+  GeminiEmbeddingProvider,
+  retrieveRelevantContext,
+  type EmbeddingProvider,
+} from './lib/ragRetriever.ts'
+import {
   GeminiChatProvider,
   MockChatProvider,
   type ChatProvider,
@@ -319,7 +324,9 @@ export interface ChatEnv {
   apiKey?: string
   model?: string
   useMock?: string
+  useEmbeddings?: string
   providerOverride?: ChatProvider
+  embeddingProviderOverride?: EmbeddingProvider
   nowMs?: number
 }
 
@@ -380,18 +387,41 @@ export async function handleChatRequest(
     )
   }
 
+  // RAG STAGE 1: Separate Retrieval from Answer Generation
+  // Retrieve focused, ranked knowledge chunks + active published announcements
+  // using conversation-aware query resolution and multilingual concept + BM25 scoring
+  // (with optional dense Gemini embedding reranking when enabled).
+  const embeddingProvider: EmbeddingProvider | undefined =
+    env.embeddingProviderOverride ??
+    ((env.useEmbeddings === '1' || env.useEmbeddings === 'true') &&
+    env.apiKey?.trim() &&
+    env.apiKey.trim() !== 'your_gemini_api_key_here'
+      ? new GeminiEmbeddingProvider(env.apiKey.trim())
+      : undefined)
+
+  const ragContext = await retrieveRelevantContext({
+    userMessage: req.message,
+    selectedLanguage: req.language,
+    history: req.history,
+    publishedEntries: req.publishedEntries,
+    activeUpdates: req.activeUpdates,
+    embeddingProvider,
+  })
+
   try {
+    // RAG STAGE 2: Grounded Conversational Generation via Gemini
     const result = await provider.reply({
       assistantName: req.assistant.name,
       organisationName: req.assistant.organisationName,
       communicationInstructions: req.assistant.communicationInstructions,
       supportedLanguages: req.assistant.supportedLanguages,
-      selectedLanguage: req.language,
+      selectedLanguage: ragContext.detectedUserLanguage ?? req.language,
       publishedEntries: req.publishedEntries,
       activeUpdates: req.activeUpdates,
       currentDateIso: new Date(nowMs).toISOString().slice(0, 10),
       history: req.history,
       userMessage: req.message,
+      ragContext,
     })
 
     // Resolve source attribution strictly against verified published entries & active updates
@@ -435,6 +465,13 @@ export async function handleChatRequest(
         answeredFromKnowledge: result.answeredFromKnowledge,
         model: result.model,
         provider: result.providerName,
+        retrievalMeta: {
+          retrievedChunks:
+            ragContext.retrievedKnowledgeChunks.length +
+            ragContext.retrievedAnnouncementChunks.length,
+          totalIndexedChunks: ragContext.totalIndexedChunks,
+          strategy: ragContext.retrievalStrategy,
+        },
       },
     }
   } catch (err) {

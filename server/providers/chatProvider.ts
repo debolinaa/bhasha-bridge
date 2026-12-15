@@ -59,7 +59,7 @@ export class GeminiChatProvider implements ChatProvider {
           contents: buildAssistantContents(context),
           config: {
             systemInstruction: buildAssistantSystemInstruction(context),
-            temperature: 0.15,
+            temperature: 0.25,
             responseMimeType: 'application/json',
             responseSchema: {
               type: Type.OBJECT,
@@ -107,7 +107,8 @@ export class GeminiChatProvider implements ChatProvider {
           typeof parsed.responseLanguage === 'string' &&
           VALID_LANGS.has(parsed.responseLanguage as LanguageCode)
             ? (parsed.responseLanguage as LanguageCode)
-            : context.selectedLanguage
+            : (context.ragContext?.detectedUserLanguage ??
+                context.selectedLanguage)
 
         const sourceIds = Array.isArray(parsed.sourceIds)
           ? parsed.sourceIds.filter((s): s is string => typeof s === 'string')
@@ -152,16 +153,20 @@ export class MockChatProvider implements ChatProvider {
   readonly name = 'mock'
 
   async reply(context: AssistantPromptContext): Promise<ChatProviderOutput> {
+    const topKb = context.ragContext?.retrievedKnowledgeChunks[0]
+    const topAnn = context.ragContext?.retrievedAnnouncementChunks[0]
     const first = context.publishedEntries[0]
     const firstUpdate = context.activeUpdates[0]
     const lowerQ = context.userMessage.toLowerCase()
+    const targetLang =
+      context.ragContext?.detectedUserLanguage ?? context.selectedLanguage
 
     if (lowerQ.includes('registration fee') || lowerQ.includes('fee')) {
       return {
         reply: `Our approved information does not specify a registration fee. Please contact ${
           first?.contactDetails || context.organisationName || 'the organisation'
         } directly to confirm.`,
-        responseLanguage: context.selectedLanguage,
+        responseLanguage: targetLang,
         sourceIds: [],
         suggestedFollowUps: ['Who is eligible?', 'How do I register?'],
         answeredFromKnowledge: false,
@@ -171,17 +176,38 @@ export class MockChatProvider implements ChatProvider {
     }
 
     if (
-      firstUpdate &&
+      (topAnn || firstUpdate) &&
       (lowerQ.includes('announcement') ||
         lowerQ.includes('upcoming') ||
         lowerQ.includes('event') ||
         lowerQ.includes('camp'))
     ) {
+      const targetUpdate = topAnn
+        ? context.activeUpdates.find((u) => u.id === topAnn.sourceId) ?? firstUpdate
+        : firstUpdate
       return {
-        reply: `${firstUpdate.title}: ${firstUpdate.message}`,
-        responseLanguage: context.selectedLanguage,
-        sourceIds: [firstUpdate.id],
+        reply: targetUpdate
+          ? `${targetUpdate.title}: ${targetUpdate.message}`
+          : 'No active community announcements found.',
+        responseLanguage: targetLang,
+        sourceIds: targetUpdate ? [targetUpdate.id] : [],
         suggestedFollowUps: ['Where is it located?', 'What documents are needed?'],
+        answeredFromKnowledge: Boolean(targetUpdate),
+        model: 'mock-chat-v1',
+        providerName: this.name,
+      }
+    }
+
+    if (topKb) {
+      return {
+        reply: topKb.text,
+        responseLanguage: targetLang,
+        sourceIds: [topKb.sourceId],
+        suggestedFollowUps: [
+          'Who is eligible?',
+          'What documents are required?',
+          'How do I register?',
+        ],
         answeredFromKnowledge: true,
         model: 'mock-chat-v1',
         providerName: this.name,
@@ -196,7 +222,7 @@ export class MockChatProvider implements ChatProvider {
         : firstUpdate
           ? `${firstUpdate.title}: ${firstUpdate.message}`
           : 'I do not have approved information on this topic yet.',
-      responseLanguage: context.selectedLanguage,
+      responseLanguage: targetLang,
       sourceIds: first ? [first.id] : firstUpdate ? [firstUpdate.id] : [],
       suggestedFollowUps: first
         ? ['Who is eligible?', 'What documents are required?', 'How do I register?']

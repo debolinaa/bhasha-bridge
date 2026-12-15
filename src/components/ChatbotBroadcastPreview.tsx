@@ -1,5 +1,4 @@
 import { Calendar, Megaphone } from 'lucide-react'
-import { Badge } from '@/components/ui/badge'
 import { LANGUAGE_MAP } from '@/lib/constants'
 import { cn } from '@/lib/utils'
 import type { AnnouncementCategory, LanguageCode } from '@/types/announcement'
@@ -34,63 +33,72 @@ export function ChatbotBroadcastPreview({
 
   return (
     <div
-      aria-label={`Chatbot broadcast preview in ${meta.name}`}
-      className="rounded-lg border border-border bg-chat-canvas p-4 sm:p-5"
+      aria-label={`WhatsApp Chatbot broadcast preview in ${meta.name}`}
+      className="rounded-[12px] border border-border chat-wallpaper p-4 sm:p-5"
     >
-      <div className="mx-auto max-w-xl space-y-1.5">
-        <div className="flex flex-wrap items-center gap-1.5 px-1 text-[11px] font-bold text-primary">
-          <Megaphone className="h-3.5 w-3.5 shrink-0" />
-          <span>{orgLabel} — Official Announcement</span>
-          <Badge variant="success" className="text-[10px] py-0 px-1.5">
-            Chatbot Preview · {meta.name}
-          </Badge>
-        </div>
-
-        <div className="rounded-lg border border-chat-broadcast-border border-l-4 border-l-primary bg-chat-broadcast p-4 shadow-xs space-y-2">
-          {(category || effectiveDate) && (
-            <div className="flex flex-wrap items-center gap-2">
-              {category && (
-                <Badge variant="default" className="text-[11px]">
-                  {category}
-                </Badge>
-              )}
-              {effectiveDate && (
-                <span className="inline-flex items-center gap-1 text-[11px] font-medium text-muted-foreground">
-                  <Calendar className="h-3 w-3 text-primary" />
-                  {effectiveDate}
-                </span>
-              )}
+      <div className="mx-auto max-w-xl">
+        <div className="overflow-hidden rounded-[14px] border border-chat-broadcast-border bg-chat-broadcast shadow-[0_1px_3px_rgba(20,30,24,0.07)]">
+          {/* Official Broadcast Header Strip */}
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-sage-border/75 bg-primary-soft px-4 py-2">
+            <div className="flex items-center gap-1.5 text-[11.5px] font-semibold text-primary">
+              <Megaphone className="h-3.5 w-3.5 shrink-0" />
+              <span>{orgLabel} · Official Announcement</span>
             </div>
-          )}
+            <span className="text-[11px] font-medium text-sage">
+              Preview · {meta.name}
+            </span>
+          </div>
 
-          {previewTitle && (
-            <h4
+          {/* Broadcast Body */}
+          <div className="p-4 space-y-2.5">
+            {(category || effectiveDate) && (
+              <div className="flex flex-wrap items-center gap-2 text-[11.5px] text-muted-foreground">
+                {category && (
+                  <span className="font-medium text-foreground">
+                    {category}
+                  </span>
+                )}
+                {category && effectiveDate && (
+                  <span className="text-subtle-foreground">·</span>
+                )}
+                {effectiveDate && (
+                  <span className="inline-flex items-center gap-1">
+                    <Calendar className="h-3 w-3 text-sage" />
+                    {effectiveDate}
+                  </span>
+                )}
+              </div>
+            )}
+
+            {previewTitle && (
+              <h4
+                lang={language}
+                className={cn(
+                  'text-[15px] font-semibold tracking-[-0.015em] text-foreground leading-snug',
+                  meta.scriptClass,
+                )}
+              >
+                {previewTitle}
+              </h4>
+            )}
+
+            <p
               lang={language}
               className={cn(
-                'text-[15px] font-bold text-foreground leading-snug',
+                'whitespace-pre-wrap break-words text-[13.5px] text-foreground/90 leading-relaxed',
                 meta.scriptClass,
               )}
             >
-              {previewTitle}
-            </h4>
-          )}
+              {previewBody || (
+                <span className="italic text-subtle-foreground">
+                  (Message is empty)
+                </span>
+              )}
+            </p>
 
-          <p
-            lang={language}
-            className={cn(
-              'whitespace-pre-wrap break-words text-[14px] text-foreground leading-relaxed',
-              meta.scriptClass,
-            )}
-          >
-            {previewBody || (
-              <span className="italic text-muted-foreground">
-                (Message is empty)
-              </span>
-            )}
-          </p>
-
-          <div className="border-t border-border pt-2 text-[11px] font-medium text-muted-foreground">
-            Published by {orgLabel}
+            <div className="border-t border-border pt-2.5 text-[11.5px] text-subtle-foreground">
+              Published by {orgLabel}
+            </div>
           </div>
         </div>
       </div>

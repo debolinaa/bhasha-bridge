@@ -490,23 +490,23 @@ export function App() {
   // Standalone public-facing beneficiary website chatbot view (/chat)
   if (publicChatMode) {
     return (
-      <div className="min-h-screen bg-background text-foreground flex flex-col">
-        <header className="border-b border-border bg-card px-4 py-3 sm:px-6">
-          <div className="mx-auto flex max-w-3xl items-center justify-between gap-3">
-            <BrandLogo />
+      <div className="min-h-screen portal-canvas text-foreground flex flex-col">
+        <header className="sticky top-0 z-30 h-[52px] border-b border-border bg-card px-4 sm:px-6 flex items-center">
+          <div className="mx-auto flex w-full max-w-3xl items-center justify-between gap-3">
+            <BrandLogo subtitle={effectiveOrgName || 'WhatsApp Chatbot Assistant'} />
             <Button
               variant="outline"
               size="sm"
               onClick={() => navigate('chat-preview')}
             >
-              <ArrowLeft className="h-4 w-4" />
-              Back to NGO Dashboard
+              <ArrowLeft className="h-3.5 w-3.5" />
+              Back to Workspace
             </Button>
           </div>
         </header>
 
         <main className="flex-1 px-3 py-4 sm:px-6 sm:py-6">
-          <div className="mx-auto max-w-3xl">
+          <div className="mx-auto max-w-3xl bb-page-enter">
             <AssistantChat
               config={assistantConfig}
               publishedEntries={publishedKnowledgeEntries}
@@ -523,10 +523,12 @@ export function App() {
     <AppShell
       activePage={activePage}
       onNavigate={handleNavigation}
+      onOpenPublicView={openPublicChatView}
       hasActiveResult={Boolean(activeAnnouncement)}
       historyCount={announcements.length}
       publishedUpdatesCount={activeCommunityUpdates.length}
       publishedKnowledgeCount={publishedKnowledgeEntries.length}
+      assistantEnabled={assistantConfig.enabled}
       organisationName={effectiveOrgName}
     >
       {activePage === 'dashboard' && (

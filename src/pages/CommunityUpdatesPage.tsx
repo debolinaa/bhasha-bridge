@@ -1,25 +1,20 @@
 import { useMemo, useState } from 'react'
 import {
   Archive,
-  ArrowRight,
   CalendarClock,
-  CheckCircle2,
-  Clock,
   EyeOff,
-  FilePlus2,
   Info,
   Megaphone,
+  PenSquare,
   RotateCcw,
   Search,
-  Send,
   Trash2,
 } from 'lucide-react'
+import { BhashaMascot } from '@/components/BhashaMascot'
 import { Alert } from '@/components/ui/alert'
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
-import { ANNOUNCEMENT_CATEGORIES, LANGUAGE_MAP } from '@/lib/constants'
+import { ANNOUNCEMENT_CATEGORIES } from '@/lib/constants'
 import { formatDisplayDate } from '@/lib/share'
 import {
   getAnnouncementStatusMeta,
@@ -69,6 +64,19 @@ export function CommunityUpdatesPage({
   const [scheduleInput, setScheduleInput] = useState('')
   const [scheduleError, setScheduleError] = useState<string | null>(null)
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null)
+  const [publishedBannerTitle, setPublishedBannerTitle] = useState<string | null>(
+    null,
+  )
+
+  const handlePublishUpdate = (item: Announcement) => {
+    onUpdateStatus(item.id, 'published')
+    setPublishedBannerTitle(item.title)
+    window.setTimeout(() => {
+      setPublishedBannerTitle((current) =>
+        current === item.title ? null : current,
+      )
+    }, 3800)
+  }
 
   const liveCount = announcements.filter((a) =>
     isAnnouncementActiveForChatbot(a),
@@ -135,466 +143,418 @@ export function CommunityUpdatesPage({
     setScheduleError(null)
   }
 
+  const tabs: ReadonlyArray<{ id: StatusTab; label: string; count: number }> = [
+    { id: 'all', label: 'All', count: announcements.length },
+    { id: 'published', label: 'Live in WhatsApp Chatbot', count: liveCount },
+    { id: 'draft', label: 'Drafts', count: draftCount },
+    { id: 'scheduled', label: 'Scheduled', count: scheduledCount },
+    { id: 'inactive', label: 'Withdrawn & Archived', count: inactiveCount },
+  ]
+
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-bold tracking-[-0.02em] text-foreground">
+    <div className="space-y-5">
+      {/* Page Header */}
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div className="space-y-1.5">
+          <h1 className="type-page-title text-[28px] sm:text-[32px] text-foreground">
             Community Updates
           </h1>
-          <p className="mt-1 text-[15px] text-muted-foreground max-w-2xl">
-            Publish multilingual announcements directly to your Community
-            Assistant. Published updates automatically become searchable and
-            visible to chatbot visitors — no manual copying required.
+          <p className="text-[13.5px] text-muted-foreground max-w-2xl">
+            Manage announcements broadcast to your WhatsApp Chatbot. Published
+            updates appear immediately as official organisation messages.
           </p>
         </div>
 
-        <div className="flex flex-wrap gap-2 shrink-0">
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
           <Button variant="outline" size="sm" onClick={onGoToChatbot}>
-            Test in Chatbot
+            Test in WhatsApp Chatbot
           </Button>
           <Button size="sm" onClick={onCreateNew}>
-            <FilePlus2 className="h-4 w-4" />
-            New Community Update
+            <PenSquare className="h-3.5 w-3.5" />
+            New Update
           </Button>
         </div>
       </div>
 
-      {/* Status Summary Row */}
-      <div className="grid gap-3 grid-cols-2 lg:grid-cols-4">
-        <Card>
-          <CardContent className="p-4">
-            <div className="text-xs font-medium text-muted-foreground">
-              Live in Assistant
-            </div>
-            <div className="mt-1 text-2xl font-bold text-primary tabular-nums">
-              {liveCount}
-            </div>
-            <p className="mt-0.5 text-[11px] text-muted-foreground">
-              Active published updates
+      {publishedBannerTitle && (
+        <Alert variant="success" role="status" className="items-center">
+          <BhashaMascot character="udaan" mood="celebrate" size={44} />
+          <div className="flex flex-1 flex-wrap items-center justify-between gap-2">
+            <p className="text-[13px] font-medium">
+              <strong>{publishedBannerTitle}</strong> is now live in your
+              WhatsApp Chatbot!
             </p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="p-4">
-            <div className="text-xs font-medium text-muted-foreground">
-              Drafts
-            </div>
-            <div className="mt-1 text-2xl font-bold text-foreground tabular-nums">
-              {draftCount}
-            </div>
-            <p className="mt-0.5 text-[11px] text-muted-foreground">
-              Hidden from chatbot
-            </p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="p-4">
-            <div className="text-xs font-medium text-muted-foreground">
-              Scheduled
-            </div>
-            <div className="mt-1 text-2xl font-bold text-teal tabular-nums">
-              {scheduledCount}
-            </div>
-            <p className="mt-0.5 text-[11px] text-muted-foreground">
-              Held before publish time
-            </p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="p-4">
-            <div className="text-xs font-medium text-muted-foreground">
-              Withdrawn / Archived
-            </div>
-            <div className="mt-1 text-2xl font-bold text-muted-foreground tabular-nums">
-              {inactiveCount}
-            </div>
-            <p className="mt-0.5 text-[11px] text-muted-foreground">
-              Excluded from active answers
-            </p>
-          </CardContent>
-        </Card>
-      </div>
+            <button
+              type="button"
+              onClick={onGoToChatbot}
+              className="text-[12.5px] font-semibold underline hover:no-underline"
+            >
+              Preview in WhatsApp Chatbot
+            </button>
+          </div>
+        </Alert>
+      )}
 
-      {/* Honest Architectural Disclosure for Scheduling & Storage */}
-      <Alert variant="info">
-        <Info className="h-4 w-4 shrink-0 mt-0.5" />
-        <p className="text-xs leading-relaxed">
-          <strong className="font-semibold">
-            Prototype Scheduling &amp; Storage Note:
-          </strong>{' '}
-          Scheduled updates are strictly hidden from the public chatbot before
-          publication. True unattended background publishing at a future
-          timestamp and cross-device sharing require a persistent backend
-          database and server-side scheduler (not simulated with browser timers
-          in this <code>localStorage</code> prototype). You can publish any
-          scheduled item immediately using <strong>Share to Chatbot</strong>.
-        </p>
-      </Alert>
-
-      {/* Filter & Search Bar */}
       {announcements.length === 0 ? (
-        <Card>
-          <CardContent className="p-8 sm:p-10 text-center space-y-4">
-            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-lg bg-primary-soft text-primary">
-              <Megaphone className="h-6 w-6" />
-            </div>
-            <div className="space-y-1.5 max-w-md mx-auto">
-              <h2 className="text-lg font-semibold text-foreground">
-                No community updates yet
-              </h2>
-              <p className="text-sm text-muted-foreground leading-relaxed">
-                Create a multilingual announcement in Communication Studio,
-                review factual checks, and publish it so community members can
-                discover it in the chatbot immediately.
-              </p>
-            </div>
-            <Button onClick={onCreateNew}>
-              <FilePlus2 className="h-4 w-4" />
-              Create First Community Update
-            </Button>
-          </CardContent>
-        </Card>
+        <div className="rounded-[14px] border border-border bg-card px-6 py-12 text-center space-y-3 shadow-[0_1px_3px_rgba(28,36,30,0.06)]">
+          <div className="mx-auto flex justify-center">
+            <BhashaMascot character="udaan" mood="idle" size={82} />
+          </div>
+          <div className="space-y-1 max-w-md mx-auto">
+            <h2 className="text-[15px] font-semibold text-foreground">
+              No community updates yet
+            </h2>
+            <p className="text-[13px] text-muted-foreground leading-relaxed">
+              Create a multilingual announcement, review factual checks, and
+              click Share to WhatsApp Chatbot to broadcast it to visitors.
+            </p>
+          </div>
+          <Button size="default" onClick={onCreateNew}>
+            <PenSquare className="h-3.5 w-3.5" />
+            Create First Update
+          </Button>
+        </div>
       ) : (
-        <>
-          <Card>
-            <CardContent className="p-4 space-y-3">
-              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <div
-                  className="flex flex-wrap rounded-md border border-border bg-surface-subtle p-0.5 self-start"
-                  role="group"
-                  aria-label="Filter updates by status"
-                >
-                  {(
-                    [
-                      ['all', `All (${announcements.length})`],
-                      ['published', `Published (${liveCount})`],
-                      ['draft', `Drafts (${draftCount})`],
-                      ['scheduled', `Scheduled (${scheduledCount})`],
-                      ['inactive', `Withdrawn/Archived (${inactiveCount})`],
-                    ] as const
-                  ).map(([val, label]) => (
-                    <button
-                      key={val}
-                      type="button"
-                      aria-pressed={statusTab === val}
-                      onClick={() => setStatusTab(val)}
-                      className={cn(
-                        'rounded-sm px-2.5 py-1.5 text-xs font-semibold transition-colors',
-                        statusTab === val
-                          ? 'bg-primary text-primary-foreground'
-                          : 'text-muted-foreground hover:text-foreground',
-                      )}
-                    >
-                      {label}
-                    </button>
-                  ))}
-                </div>
-
-                <div className="relative flex-1 sm:max-w-xs">
-                  <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                  <Input
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Search updates..."
-                    aria-label="Search community updates"
-                    className="h-9 pl-9 text-sm"
-                  />
-                </div>
-              </div>
-
-              <div className="flex flex-wrap gap-1.5">
+        <div className="space-y-4">
+          {/* Friendly Pill Status Filter Bar (matching Chatbot Preview controls) */}
+          <div
+            className="inline-flex flex-wrap items-center gap-1 rounded-full border border-border bg-card p-1 shadow-[0_1px_2px_rgba(28,36,30,0.04)]"
+            role="tablist"
+            aria-label="Filter updates by status"
+          >
+            {tabs.map((tab) => {
+              const active = statusTab === tab.id
+              return (
                 <button
+                  key={tab.id}
                   type="button"
-                  aria-pressed={categoryFilter === 'All'}
-                  onClick={() => setCategoryFilter('All')}
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setStatusTab(tab.id)}
                   className={cn(
-                    'rounded-md border px-2.5 py-1 text-xs font-semibold transition-colors',
-                    categoryFilter === 'All'
-                      ? 'border-primary bg-primary-soft text-primary'
-                      : 'border-border bg-card text-muted-foreground hover:bg-muted',
+                    'inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1 text-[12.5px] font-medium transition-colors duration-150',
+                    active
+                      ? 'bg-primary-soft text-primary font-semibold'
+                      : 'text-muted-foreground hover:bg-surface-subtle hover:text-foreground',
                   )}
                 >
-                  All Categories
+                  <span>{tab.label}</span>
+                  <span
+                    className={cn(
+                      'text-[11px] tabular-nums',
+                      active
+                        ? 'font-semibold text-primary'
+                        : 'text-subtle-foreground',
+                    )}
+                  >
+                    {tab.count}
+                  </span>
                 </button>
-                {ANNOUNCEMENT_CATEGORIES.map((cat) => {
-                  const count = announcements.filter(
-                    (a) => a.category === cat,
-                  ).length
-                  if (count === 0) return null
-                  return (
-                    <button
-                      key={cat}
-                      type="button"
-                      aria-pressed={categoryFilter === cat}
-                      onClick={() => setCategoryFilter(cat)}
-                      className={cn(
-                        'rounded-md border px-2.5 py-1 text-xs font-semibold transition-colors',
-                        categoryFilter === cat
-                          ? 'border-primary bg-primary-soft text-primary'
-                          : 'border-border bg-card text-muted-foreground hover:bg-muted',
-                      )}
-                    >
-                      {cat} ({count})
-                    </button>
-                  )
-                })}
-              </div>
-            </CardContent>
-          </Card>
+              )
+            })}
+          </div>
 
+          {/* Compact Search & Category Toolbar */}
+          <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+            <div className="relative flex-1 sm:max-w-xs">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-subtle-foreground" />
+              <Input
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search updates..."
+                aria-label="Search community updates"
+                className="pl-8.5"
+              />
+            </div>
+
+            <div className="flex items-center gap-2">
+              <label
+                htmlFor="updates-category-select"
+                className="text-[12px] font-medium text-muted-foreground shrink-0"
+              >
+                Category
+              </label>
+              <select
+                id="updates-category-select"
+                value={categoryFilter}
+                onChange={(e) =>
+                  setCategoryFilter(
+                    e.target.value as AnnouncementCategory | 'All',
+                  )
+                }
+                className="h-9 rounded-[8px] border border-input bg-card px-2.5 text-[13px] text-foreground focus:border-primary focus:outline-none focus:ring-[3px] focus:ring-primary/14"
+              >
+                <option value="All">All categories</option>
+                {ANNOUNCEMENT_CATEGORIES.map((cat) => (
+                  <option key={cat} value={cat}>
+                    {cat}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          {/* Hairline-Divided List Container */}
           {filtered.length === 0 ? (
-            <Card>
-              <CardContent className="p-8 text-center space-y-2">
-                <p className="text-sm font-semibold text-foreground">
-                  No updates match your filter
-                </p>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => {
-                    setStatusTab('all')
-                    setCategoryFilter('All')
-                    setSearchQuery('')
-                  }}
-                >
-                  Clear filters
-                </Button>
-              </CardContent>
-            </Card>
+            <div className="rounded-[14px] border border-border bg-card p-8 text-center space-y-2.5 shadow-[0_1px_3px_rgba(28,36,30,0.06)]">
+              <p className="text-[13.5px] font-medium text-foreground">
+                No updates match your current filter
+              </p>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  setStatusTab('all')
+                  setCategoryFilter('All')
+                  setSearchQuery('')
+                }}
+              >
+                Clear filters
+              </Button>
+            </div>
           ) : (
-            <div className="space-y-3">
+            <div className="rounded-[14px] border border-border bg-card shadow-[0_1px_3px_rgba(28,36,30,0.06)] divide-y divide-border overflow-hidden">
               {filtered.map((item) => {
                 const statusMeta = getAnnouncementStatusMeta(item.status)
                 const expired =
                   item.status === 'published' && isUpdateExpired(item.expiresAt)
+                const isLive = item.status === 'published' && !expired
                 const isScheduling = schedulingId === item.id
                 const isDeleting = confirmDeleteId === item.id
 
+                const dotColor = isLive
+                  ? 'bg-success'
+                  : item.status === 'scheduled'
+                    ? 'bg-teal'
+                    : item.status === 'draft'
+                      ? 'bg-warning-text'
+                      : 'bg-subtle-foreground'
+
                 return (
-                  <Card
+                  <div
                     key={item.id}
-                    className={cn(
-                      item.status === 'published' && !expired
-                        ? 'border-chat-broadcast-border border-l-4 border-l-primary'
-                        : item.status === 'withdrawn' ||
-                            item.status === 'archived'
-                          ? 'border-dashed'
-                          : '',
-                    )}
+                    className="px-4 py-4 sm:px-5 transition-colors duration-150 hover:bg-sage-50/55 space-y-3"
                   >
-                    <CardContent className="p-5 space-y-3.5">
-                      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                        <div className="min-w-0 space-y-1.5">
-                          <div className="flex flex-wrap items-center gap-2">
-                            <Badge variant={statusMeta.variant}>
-                              {item.status === 'published' ? (
-                                <CheckCircle2 className="h-3 w-3" />
-                              ) : item.status === 'scheduled' ? (
-                                <CalendarClock className="h-3 w-3" />
-                              ) : (
-                                <EyeOff className="h-3 w-3" />
+                    <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
+                      {/* Left Content */}
+                      <div className="min-w-0 flex-1 space-y-1.5">
+                        <div className="flex flex-wrap items-center gap-2 text-[12px]">
+                          <span className="inline-flex items-center gap-1.5 font-medium text-foreground">
+                            <span
+                              className={cn(
+                                'h-2 w-2 rounded-full shrink-0',
+                                dotColor,
                               )}
-                              {expired ? 'Expired · Hidden' : statusMeta.label}
-                            </Badge>
-                            <Badge variant="default">{item.category}</Badge>
-                            {item.effectiveDate && (
-                              <span className="text-xs text-muted-foreground">
-                                Event/Effective: {item.effectiveDate}
-                              </span>
-                            )}
-                          </div>
-
-                          <h2 className="text-base font-semibold text-foreground break-words">
-                            {item.title}
-                          </h2>
-                          <p className="text-sm text-muted-foreground line-clamp-2 leading-relaxed">
-                            {item.message}
-                          </p>
-
-                          <div className="flex flex-wrap items-center gap-2 pt-0.5 text-xs text-muted-foreground">
-                            <span className="inline-flex items-center gap-1">
-                              <Clock className="h-3.5 w-3.5" />
-                              {item.status === 'scheduled' && item.scheduledFor
-                                ? `Scheduled for ${formatDisplayDate(item.scheduledFor)}`
-                                : item.publishedAt &&
-                                    item.status === 'published'
-                                  ? `Published ${formatDisplayDate(item.publishedAt)}`
-                                  : `Created ${formatDisplayDate(item.createdAt)}`}
-                            </span>
-                            <span>·</span>
-                            <div className="flex flex-wrap gap-1">
-                              {item.translations.map((tr) => (
-                                <Badge
-                                  key={tr.language}
-                                  variant="secondary"
-                                  className="text-[11px]"
-                                >
-                                  {LANGUAGE_MAP[tr.language].name}
-                                </Badge>
-                              ))}
-                            </div>
-                          </div>
-                        </div>
-
-                        <div className="flex flex-wrap items-center gap-2 shrink-0">
-                          {item.status !== 'published' && (
-                            <Button
-                              size="sm"
-                              onClick={() =>
-                                onUpdateStatus(item.id, 'published')
-                              }
-                            >
-                              <Send className="h-3.5 w-3.5" />
-                              Share to Chatbot
-                            </Button>
-                          )}
-
-                          {(item.status === 'draft' ||
-                            item.status === 'scheduled') && (
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              onClick={() => openScheduler(item)}
-                            >
-                              <CalendarClock className="h-3.5 w-3.5" />
-                              Schedule
-                            </Button>
-                          )}
-
-                          {item.status === 'published' && (
+                            />
+                            {expired ? 'Expired' : statusMeta.label}
+                          </span>
+                          <span className="text-subtle-foreground">·</span>
+                          <span className="text-muted-foreground">
+                            {item.category}
+                          </span>
+                          {item.effectiveDate && (
                             <>
-                              <Button
-                                variant="outline"
-                                size="sm"
-                                onClick={() =>
-                                  onUpdateStatus(item.id, 'withdrawn')
-                                }
-                              >
-                                <EyeOff className="h-3.5 w-3.5" />
-                                Withdraw
-                              </Button>
-                              <Button
-                                variant="ghost"
-                                size="sm"
-                                onClick={() =>
-                                  onUpdateStatus(item.id, 'archived')
-                                }
-                              >
-                                <Archive className="h-3.5 w-3.5" />
-                                Archive
-                              </Button>
+                              <span className="text-subtle-foreground">·</span>
+                              <span className="text-muted-foreground">
+                                Event {item.effectiveDate}
+                              </span>
                             </>
                           )}
+                        </div>
 
-                          {(item.status === 'withdrawn' ||
-                            item.status === 'archived') && (
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              onClick={() => onUpdateStatus(item.id, 'draft')}
-                            >
-                              <RotateCcw className="h-3.5 w-3.5" />
-                              Move to Draft
-                            </Button>
-                          )}
+                        <button
+                          type="button"
+                          onClick={() => onOpenAnnouncement(item)}
+                          className="text-left text-[15px] font-semibold tracking-[-0.015em] text-foreground hover:text-primary transition-colors break-words"
+                        >
+                          {item.title}
+                        </button>
 
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => onOpenAnnouncement(item)}
-                          >
-                            Edit &amp; Share
-                            <ArrowRight className="h-3.5 w-3.5" />
-                          </Button>
+                        <p className="text-[13px] text-muted-foreground line-clamp-2 leading-relaxed">
+                          {item.message}
+                        </p>
 
-                          {!isDeleting ? (
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              aria-label={`Delete ${item.title}`}
-                              onClick={() => setConfirmDeleteId(item.id)}
-                              className="text-muted-foreground hover:text-destructive hover:bg-destructive-bg"
-                            >
-                              <Trash2 className="h-4 w-4" />
-                            </Button>
-                          ) : (
-                            <div className="flex items-center gap-1 rounded-md border border-destructive-border bg-destructive-bg px-2 py-1">
-                              <Button
-                                variant="destructive"
-                                size="sm"
-                                className="h-7 px-2 text-xs"
-                                onClick={() => {
-                                  onDeleteAnnouncement(item.id)
-                                  setConfirmDeleteId(null)
-                                }}
-                              >
-                                Delete
-                              </Button>
-                              <Button
-                                variant="ghost"
-                                size="sm"
-                                className="h-7 px-2 text-xs"
-                                onClick={() => setConfirmDeleteId(null)}
-                              >
-                                Cancel
-                              </Button>
-                            </div>
-                          )}
+                        <div className="flex flex-wrap items-center gap-2 pt-0.5 text-[11.5px] text-subtle-foreground">
+                          <span>
+                            {item.status === 'scheduled' && item.scheduledFor
+                              ? `Scheduled ${formatDisplayDate(item.scheduledFor)}`
+                              : item.publishedAt && item.status === 'published'
+                                ? `Published ${formatDisplayDate(item.publishedAt)}`
+                                : `Created ${formatDisplayDate(item.createdAt)}`}
+                          </span>
+                          <span>·</span>
+                          <span className="uppercase tracking-[0.03em] font-medium">
+                            {item.translations
+                              .map((tr) => tr.language)
+                              .join(' / ')}
+                          </span>
                         </div>
                       </div>
 
-                      {isScheduling && (
-                        <div className="rounded-md border border-border bg-surface-subtle p-3.5 space-y-2.5">
-                          <p className="text-xs font-semibold text-foreground">
-                            Schedule Publication Date &amp; Time
-                          </p>
-                          <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-                            <input
-                              type="datetime-local"
-                              value={scheduleInput}
-                              onChange={(e) => {
-                                setScheduleInput(e.target.value)
-                                setScheduleError(null)
-                              }}
-                              aria-label="Scheduled publication date and time"
-                              className="h-9 rounded-md border border-input bg-card px-3 text-sm text-foreground focus:border-primary focus:outline-none"
-                            />
+                      {/* Right Inline Actions */}
+                      <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+                        {item.status !== 'published' && (
+                          <Button
+                            size="sm"
+                            onClick={() => handlePublishUpdate(item)}
+                          >
+                            <Megaphone className="h-3.5 w-3.5" />
+                            Share to WhatsApp Chatbot
+                          </Button>
+                        )}
+
+                        {(item.status === 'draft' ||
+                          item.status === 'scheduled') && (
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => openScheduler(item)}
+                          >
+                            <CalendarClock className="h-3.5 w-3.5" />
+                            Schedule
+                          </Button>
+                        )}
+
+                        {item.status === 'published' && (
+                          <>
                             <Button
+                              variant="outline"
                               size="sm"
-                              onClick={() => handleSaveSchedule(item.id)}
+                              onClick={() =>
+                                onUpdateStatus(item.id, 'withdrawn')
+                              }
                             >
-                              Save Schedule
+                              <EyeOff className="h-3.5 w-3.5" />
+                              Withdraw
                             </Button>
                             <Button
                               variant="ghost"
                               size="sm"
-                              onClick={() => setSchedulingId(null)}
+                              onClick={() =>
+                                onUpdateStatus(item.id, 'archived')
+                              }
+                            >
+                              <Archive className="h-3.5 w-3.5" />
+                              Archive
+                            </Button>
+                          </>
+                        )}
+
+                        {(item.status === 'withdrawn' ||
+                          item.status === 'archived') && (
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => onUpdateStatus(item.id, 'draft')}
+                          >
+                            <RotateCcw className="h-3.5 w-3.5" />
+                            Move to Draft
+                          </Button>
+                        )}
+
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => onOpenAnnouncement(item)}
+                        >
+                          Review
+                        </Button>
+
+                        {!isDeleting ? (
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            aria-label={`Delete ${item.title}`}
+                            onClick={() => setConfirmDeleteId(item.id)}
+                            className="text-subtle-foreground hover:text-destructive hover:bg-destructive-bg"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </Button>
+                        ) : (
+                          <div className="flex items-center gap-1 rounded-[6px] border border-destructive-border bg-destructive-bg px-1.5 py-0.5">
+                            <Button
+                              variant="destructive"
+                              size="sm"
+                              className="h-6 px-2 text-[11.5px]"
+                              onClick={() => {
+                                onDeleteAnnouncement(item.id)
+                                setConfirmDeleteId(null)
+                              }}
+                            >
+                              Delete
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              className="h-6 px-1.5 text-[11.5px]"
+                              onClick={() => setConfirmDeleteId(null)}
                             >
                               Cancel
                             </Button>
                           </div>
-                          {scheduleError && (
-                            <p className="text-xs font-medium text-destructive">
-                              {scheduleError}
-                            </p>
-                          )}
-                          <p className="text-[11.5px] text-muted-foreground">
-                            Scheduled updates remain hidden from the chatbot.
-                            Automatic background release requires server-side
-                            storage &amp; a scheduled worker (not yet active in
-                            this browser-only prototype).
-                          </p>
+                        )}
+                      </div>
+                    </div>
+
+                    {isScheduling && (
+                      <div className="rounded-[6px] border border-border bg-surface-subtle p-3.5 space-y-2.5">
+                        <p className="text-[12px] font-medium text-foreground">
+                          Schedule publication date &amp; time
+                        </p>
+                        <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+                          <input
+                            type="datetime-local"
+                            value={scheduleInput}
+                            onChange={(e) => {
+                              setScheduleInput(e.target.value)
+                              setScheduleError(null)
+                            }}
+                            aria-label="Scheduled publication date and time"
+                            className="h-8 rounded-[6px] border border-input bg-card px-2.5 text-[13px] text-foreground focus:border-primary focus:outline-none"
+                          />
+                          <Button
+                            size="sm"
+                            onClick={() => handleSaveSchedule(item.id)}
+                          >
+                            Save Schedule
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => setSchedulingId(null)}
+                          >
+                            Cancel
+                          </Button>
                         </div>
-                      )}
-                    </CardContent>
-                  </Card>
+                        {scheduleError && (
+                          <p className="text-[12px] font-medium text-destructive">
+                            {scheduleError}
+                          </p>
+                        )}
+                        <p className="text-[11.5px] text-muted-foreground">
+                          Scheduled items remain hidden from the Public WhatsApp Chatbot.
+                          Automatic unattended release requires server-side
+                          storage and a scheduled job.
+                        </p>
+                      </div>
+                    )}
+                  </div>
                 )
               })}
             </div>
           )}
-        </>
+
+          {/* Subtle Footnote Disclosure */}
+          <p className="flex items-start gap-2 text-[12px] text-subtle-foreground leading-relaxed pt-1">
+            <Info className="h-3.5 w-3.5 shrink-0 mt-0.5" />
+            <span>
+              Prototype note: Scheduled items stay hidden from the WhatsApp Chatbot until
+              published. Unattended timed release and cross-device syncing
+              require a shared backend database rather than browser{' '}
+              <code>localStorage</code>.
+            </span>
+          </p>
+        </div>
       )}
     </div>
   )

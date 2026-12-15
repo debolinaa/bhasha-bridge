@@ -1,15 +1,8 @@
 import { useState } from 'react'
-import { Check, Info, Plus, ShieldCheck, Trash2, X } from 'lucide-react'
+import { Check, Plus, Trash2, X } from 'lucide-react'
+import { BhashaMascot } from '@/components/BhashaMascot'
 import { Alert } from '@/components/ui/alert'
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { SUPPORTED_LANGUAGES } from '@/lib/constants'
@@ -97,55 +90,57 @@ export function SettingsPage({
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-[-0.02em] text-foreground">
-          Settings
+      {/* Page Header */}
+      <div className="space-y-1.5 border-b border-border pb-5">
+        <h1 className="type-page-title text-[28px] sm:text-[32px] text-foreground">
+          Workspace Settings
         </h1>
-        <p className="mt-1 text-[15px] text-muted-foreground">
-          Set your organisation&rsquo;s default languages, protected terms, and
-          review how BhashaBridge handles your announcements.
+        <p className="text-[13.5px] text-muted-foreground">
+          Configure organisation defaults, protected terminology, and local
+          browser storage.
         </p>
       </div>
 
       {savedBanner && (
-        <Alert variant="success">
-          <Check className="h-4 w-4 shrink-0 mt-0.5" />
+        <Alert variant="success" className="items-center">
+          <BhashaMascot character="chitthi" mood="celebrate" size={40} />
           <p className="font-medium">
             Your preferences have been saved on this browser.
           </p>
         </Alert>
       )}
 
-      <form onSubmit={handleSubmit} className="space-y-6">
-        <Card>
-          <CardHeader>
-            <CardTitle>Organisation &amp; Language Defaults</CardTitle>
-            <CardDescription>
-              Pre-fill your preferred languages whenever you create a new
-              announcement.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-6">
-            <div className="space-y-2 max-w-md">
-              <Label htmlFor="org-name">Organisation Name (Optional)</Label>
+      {/* Linear/Notion Horizontal Section Layout */}
+      <form onSubmit={handleSubmit} className="divide-y divide-border">
+        {/* Section 1: Organisation & Language Defaults */}
+        <section className="grid gap-5 py-6 first:pt-0 lg:grid-cols-[240px_minmax(0,1fr)]">
+          <div className="space-y-1">
+            <h2 className="text-[14px] font-semibold text-foreground">
+              Organisation &amp; Languages
+            </h2>
+            <p className="text-[12.5px] text-muted-foreground leading-relaxed">
+              Identity shown in your sidebar and official WhatsApp Chatbot
+              broadcasts, plus default composer languages.
+            </p>
+          </div>
+
+          <div className="rounded-[14px] border border-border bg-card p-5 space-y-5 shadow-[0_1px_3px_rgba(28,36,30,0.06)]">
+            <div className="space-y-1.5 max-w-md">
+              <Label htmlFor="org-name">Organisation Name</Label>
               <Input
                 id="org-name"
                 value={organisationName}
                 onChange={(e) => setOrganisationName(e.target.value)}
-                placeholder="e.g., Asha Community Foundation"
+                placeholder="e.g., Hope Foundation"
                 maxLength={120}
               />
-              <p className="text-xs text-muted-foreground">
-                Displayed in your sidebar, dashboard welcome banner, and
-                official Community Chatbot broadcasts.
-              </p>
             </div>
 
-            <fieldset className="space-y-2.5">
-              <legend className="text-sm font-semibold text-foreground">
+            <fieldset className="space-y-2">
+              <legend className="text-[12.5px] font-medium text-foreground">
                 Default Original Language
               </legend>
-              <div className="grid grid-cols-1 gap-2 sm:grid-cols-3 max-w-xl">
+              <div className="inline-grid grid-cols-3 gap-1 rounded-full border border-border bg-surface-subtle p-0.5 max-w-sm w-full">
                 {SUPPORTED_LANGUAGES.map((lang) => {
                   const selected = defaultSourceLanguage === lang.code
                   return (
@@ -155,51 +150,33 @@ export function SettingsPage({
                       onClick={() => setDefaultSourceLanguage(lang.code)}
                       aria-pressed={selected}
                       className={cn(
-                        'flex items-center justify-between rounded-md border px-3.5 py-2.5 text-left transition-colors',
+                        'rounded-full py-1.5 text-[12.5px] font-medium transition-colors',
                         selected
-                          ? 'border-primary bg-primary text-primary-foreground'
-                          : 'border-input bg-card text-foreground hover:bg-muted',
+                          ? 'bg-card text-primary shadow-[0_1px_2px_rgba(20,30,24,0.08)]'
+                          : 'text-muted-foreground hover:text-foreground',
                       )}
                     >
-                      <div>
-                        <div className="text-sm font-semibold">{lang.name}</div>
-                        <div
-                          className={cn(
-                            'text-xs',
-                            lang.scriptClass,
-                            selected
-                              ? 'text-primary-foreground/85'
-                              : 'text-muted-foreground',
-                          )}
-                        >
-                          {lang.nativeName}
-                        </div>
-                      </div>
-                      {selected && <Check className="h-4 w-4 shrink-0" />}
+                      {lang.name}
                     </button>
                   )
                 })}
               </div>
             </fieldset>
 
-            <fieldset className="space-y-2.5">
-              <legend className="text-sm font-semibold text-foreground">
+            <fieldset className="space-y-2">
+              <legend className="text-[12.5px] font-medium text-foreground">
                 Default Target Languages
               </legend>
-              <p className="text-xs text-muted-foreground">
-                Choose the languages your community most often reads in the
-                Community Chatbot. At least one language must remain selected.
-              </p>
-              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3 max-w-xl">
+              <div className="grid gap-2 sm:grid-cols-3 max-w-lg">
                 {SUPPORTED_LANGUAGES.map((lang) => {
                   const checked = defaultTargetLanguages.includes(lang.code)
                   return (
                     <label
                       key={lang.code}
                       className={cn(
-                        'flex cursor-pointer items-center gap-3 rounded-md border p-3 transition-colors',
+                        'flex cursor-pointer items-center gap-2.5 rounded-[6px] border px-3 py-2 transition-colors',
                         checked
-                          ? 'border-primary bg-primary-soft'
+                          ? 'border-sage-border bg-sage-soft/75'
                           : 'border-input bg-card hover:bg-surface-subtle',
                       )}
                     >
@@ -207,15 +184,25 @@ export function SettingsPage({
                         type="checkbox"
                         checked={checked}
                         onChange={() => handleToggleTarget(lang.code)}
-                        className="h-4 w-4 rounded border-input accent-primary"
+                        className="sr-only"
                       />
-                      <div>
-                        <div className="text-sm font-semibold text-foreground">
+                      <span
+                        className={cn(
+                          'flex h-4 w-4 shrink-0 items-center justify-center rounded-[4px] border transition-colors',
+                          checked
+                            ? 'border-primary bg-primary text-primary-foreground'
+                            : 'border-input bg-card',
+                        )}
+                      >
+                        {checked && <Check className="h-3 w-3" />}
+                      </span>
+                      <div className="min-w-0">
+                        <div className="text-[13px] font-medium text-foreground leading-tight">
                           {lang.name}
                         </div>
                         <div
                           className={cn(
-                            'text-xs text-muted-foreground',
+                            'text-[11.5px] text-muted-foreground',
                             lang.scriptClass,
                           )}
                         >
@@ -227,173 +214,185 @@ export function SettingsPage({
                 })}
               </div>
             </fieldset>
+          </div>
+        </section>
 
-            {/* Protected Terms / Do-Not-Translate Check */}
-            <div className="space-y-2.5 max-w-xl pt-2 border-t border-border">
-              <Label htmlFor="protected-term-input">
-                Protected Terms / Do-Not-Alter List (Optional)
-              </Label>
-              <p className="text-xs text-muted-foreground leading-relaxed">
-                Add helpline numbers, official scheme acronyms (e.g.,{' '}
-                <code>PM-JAY</code>), or exact codes that should stay intact in
-                translations. BhashaBridge flags a reminder if any protected
-                term disappears during translation.
-              </p>
-              <div className="flex gap-2">
-                <Input
-                  id="protected-term-input"
-                  value={termInput}
-                  onChange={(e) => {
-                    setTermInput(e.target.value)
-                    if (termFeedback) setTermFeedback(null)
-                  }}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter') {
-                      e.preventDefault()
-                      handleAddTerm()
-                    }
-                  }}
-                  placeholder="e.g., 98765-43210 or Hope Foundation"
-                  maxLength={80}
-                />
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={handleAddTerm}
-                  disabled={!termInput.trim()}
-                >
-                  <Plus className="h-4 w-4" />
-                  Add
-                </Button>
-              </div>
-              {termFeedback && (
-                <p className="text-xs font-medium text-warning-text" role="status">
-                  {termFeedback}
-                </p>
-              )}
-              {protectedTerms.length > 0 && (
-                <div className="flex flex-wrap gap-2 pt-1">
-                  {protectedTerms.map((term) => (
-                    <Badge
-                      key={term}
-                      variant="secondary"
-                      className="gap-1.5 py-1 pl-2.5 pr-1.5 text-xs"
-                    >
-                      <span>{term}</span>
-                      <button
-                        type="button"
-                        onClick={() => handleRemoveTerm(term)}
-                        aria-label={`Remove protected term ${term}`}
-                        className="rounded-xs p-0.5 hover:bg-black/10"
-                      >
-                        <X className="h-3 w-3" />
-                      </button>
-                    </Badge>
-                  ))}
-                </div>
-              )}
-            </div>
+        {/* Section 2: Protected Terms */}
+        <section className="grid gap-5 py-6 lg:grid-cols-[240px_minmax(0,1fr)]">
+          <div className="space-y-1">
+            <h2 className="text-[14px] font-semibold text-foreground">
+              Protected Terms
+            </h2>
+            <p className="text-[12.5px] text-muted-foreground leading-relaxed">
+              Helplines, scheme acronyms (e.g., <code>PM-JAY</code>), or names
+              that must remain intact across translations.
+            </p>
+          </div>
 
-            <div className="pt-2">
-              <Button type="submit">Save Preferences</Button>
-            </div>
-          </CardContent>
-        </Card>
-      </form>
-
-      {/* Supported Languages Info */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Supported Languages (MVP)</CardTitle>
-          <CardDescription>
-            BhashaBridge translates and simplifies messages into natural,
-            everyday language across three scripts.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="grid gap-3 sm:grid-cols-3">
-            {SUPPORTED_LANGUAGES.map((lang) => (
-              <div
-                key={lang.code}
-                className="rounded-md border border-border bg-surface-subtle p-4 space-y-1"
+          <div className="rounded-[14px] border border-border bg-card p-5 space-y-4 shadow-[0_1px_3px_rgba(28,36,30,0.06)]">
+            <div className="flex gap-2 max-w-md">
+              <Input
+                id="protected-term-input"
+                value={termInput}
+                onChange={(e) => {
+                  setTermInput(e.target.value)
+                  if (termFeedback) setTermFeedback(null)
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault()
+                    handleAddTerm()
+                  }
+                }}
+                placeholder="e.g., 98300-41205 or Hope Foundation"
+                aria-label="Add protected term"
+                maxLength={80}
+              />
+              <Button
+                type="button"
+                variant="outline"
+                onClick={handleAddTerm}
+                disabled={!termInput.trim()}
               >
+                <Plus className="h-3.5 w-3.5" />
+                Add
+              </Button>
+            </div>
+
+            {termFeedback && (
+              <p
+                className="text-[12px] font-medium text-warning-text"
+                role="status"
+              >
+                {termFeedback}
+              </p>
+            )}
+
+            {protectedTerms.length > 0 && (
+              <div className="flex flex-wrap gap-1.5">
+                {protectedTerms.map((term) => (
+                  <span
+                    key={term}
+                    className="inline-flex items-center gap-1.5 rounded-[5px] border border-border bg-surface-subtle py-1 pl-2.5 pr-1.5 text-[12px] font-medium text-foreground"
+                  >
+                    <span>{term}</span>
+                    <button
+                      type="button"
+                      onClick={() => handleRemoveTerm(term)}
+                      aria-label={`Remove protected term ${term}`}
+                      className="rounded-[4px] p-0.5 text-subtle-foreground hover:bg-black/10 hover:text-foreground"
+                    >
+                      <X className="h-3 w-3" />
+                    </button>
+                  </span>
+                ))}
+              </div>
+            )}
+
+            <div className="border-t border-border pt-4 flex justify-end">
+              <Button type="submit" size="default">
+                Save Preferences
+              </Button>
+            </div>
+          </div>
+        </section>
+
+        {/* Section 3: Supported Scripts */}
+        <section className="grid gap-5 py-6 lg:grid-cols-[240px_minmax(0,1fr)]">
+          <div className="space-y-1">
+            <h2 className="text-[14px] font-semibold text-foreground">
+              Supported Scripts
+            </h2>
+            <p className="text-[12.5px] text-muted-foreground leading-relaxed">
+              Natural, everyday translation and conversational Q&amp;A across
+              three community languages.
+            </p>
+          </div>
+
+          <div className="grid sm:grid-cols-3 rounded-[14px] border border-border bg-card divide-y sm:divide-y-0 sm:divide-x divide-border shadow-[0_1px_3px_rgba(28,36,30,0.06)] overflow-hidden">
+            {SUPPORTED_LANGUAGES.map((lang) => (
+              <div key={lang.code} className="p-4 space-y-1">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-sm font-semibold text-foreground">
+                  <span className="text-[13.5px] font-semibold text-foreground">
                     {lang.name}
                   </span>
-                  <Badge variant="secondary" className={lang.scriptClass}>
+                  <span
+                    className={cn(
+                      'text-[12px] font-medium text-primary',
+                      lang.scriptClass,
+                    )}
+                  >
                     {lang.nativeName}
-                  </Badge>
+                  </span>
                 </div>
-                <p className="text-xs text-muted-foreground leading-relaxed">
+                <p className="text-[12px] text-muted-foreground leading-relaxed">
                   {lang.description}
                 </p>
               </div>
             ))}
           </div>
-        </CardContent>
-      </Card>
+        </section>
 
-      {/* About & Local Storage */}
-      <div className="grid gap-4 md:grid-cols-2">
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-base">
-              <ShieldCheck className="h-4 w-4 text-primary" />
-              Privacy &amp; Chatbot Publishing
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-2.5 text-sm text-muted-foreground leading-relaxed">
-            <p>
-              <strong className="text-foreground">Human-in-the-loop:</strong>{' '}
-              Draft announcements remain private until you review them and click
-              Share to Chatbot. Automated WhatsApp Business broadcasting is a
-              planned future channel and is not active in this MVP.
+        {/* Section 4: Privacy & Local Browser Storage */}
+        <section className="grid gap-5 py-6 lg:grid-cols-[240px_minmax(0,1fr)]">
+          <div className="space-y-1">
+            <h2 className="text-[14px] font-semibold text-foreground">
+              Privacy &amp; Data Storage
+            </h2>
+            <p className="text-[12.5px] text-muted-foreground leading-relaxed">
+              How Gemini requests, WhatsApp Chatbot broadcasts, and local
+              prototype data are handled.
             </p>
-            <p>
-              <strong className="text-foreground">Secure AI processing:</strong>{' '}
-              Translation requests are sent securely through the server API to
-              Google Gemini. No API keys are stored in the browser.
-            </p>
-          </CardContent>
-        </Card>
+          </div>
 
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-base">
-              <Info className="h-4 w-4 text-teal" />
-              Local Browser Storage
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4 text-sm text-muted-foreground leading-relaxed">
-            <p>
-              You currently have{' '}
-              <strong className="text-foreground">
-                {historyCount}{' '}
-                {historyCount === 1 ? 'announcement' : 'announcements'}
-              </strong>{' '}
-              saved locally in this browser.
-            </p>
+          <div className="rounded-[14px] border border-border bg-card divide-y divide-border shadow-[0_1px_3px_rgba(28,36,30,0.06)] overflow-hidden">
+            <div className="p-5 space-y-2 text-[13px] text-muted-foreground leading-relaxed">
+              <p>
+                <strong className="font-medium text-foreground">
+                  Human review before publishing:
+                </strong>{' '}
+                Draft announcements stay private until you review them and click
+                Share to WhatsApp Chatbot. Automated WhatsApp Business
+                broadcasting is a planned future channel and is not active in
+                this MVP.
+              </p>
+              <p>
+                <strong className="font-medium text-foreground">
+                  Server-side AI keys:
+                </strong>{' '}
+                Translation and chat requests are handled through server
+                endpoints to Google Gemini. No API keys are exposed in browser
+                bundles.
+              </p>
+            </div>
 
-            {historyCount > 0 && (
-              <div>
-                {!confirmClear ? (
-                  <Button
-                    type="button"
-                    variant="destructiveOutline"
-                    size="sm"
-                    onClick={() => setConfirmClear(true)}
-                  >
-                    <Trash2 className="h-4 w-4" />
-                    Clear Saved History
-                  </Button>
-                ) : (
-                  <div className="rounded-md border border-destructive-border bg-destructive-bg p-3 space-y-2.5">
-                    <p className="text-xs font-semibold text-destructive">
-                      Remove all {historyCount} saved announcements from this
-                      browser? This cannot be undone.
-                    </p>
-                    <div className="flex flex-wrap gap-2">
+            <div className="p-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between bg-surface-subtle/50">
+              <p className="text-[13px] text-muted-foreground">
+                Currently storing{' '}
+                <strong className="font-semibold text-foreground">
+                  {historyCount}{' '}
+                  {historyCount === 1 ? 'announcement' : 'announcements'}
+                </strong>{' '}
+                locally in this browser.
+              </p>
+
+              {historyCount > 0 && (
+                <div>
+                  {!confirmClear ? (
+                    <Button
+                      type="button"
+                      variant="destructiveOutline"
+                      size="sm"
+                      onClick={() => setConfirmClear(true)}
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                      Clear History
+                    </Button>
+                  ) : (
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-[12px] font-medium text-destructive">
+                        Remove all {historyCount}?
+                      </span>
                       <Button
                         type="button"
                         variant="destructive"
@@ -403,7 +402,7 @@ export function SettingsPage({
                           setConfirmClear(false)
                         }}
                       >
-                        Yes, clear all
+                        Yes, clear
                       </Button>
                       <Button
                         type="button"
@@ -414,13 +413,13 @@ export function SettingsPage({
                         Cancel
                       </Button>
                     </div>
-                  </div>
-                )}
-              </div>
-            )}
-          </CardContent>
-        </Card>
-      </div>
+                  )}
+                </div>
+              )}
+            </div>
+          </div>
+        </section>
+      </form>
     </div>
   )
 }

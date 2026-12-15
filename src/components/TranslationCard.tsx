@@ -131,7 +131,7 @@ export function TranslationCard({
       setShareFeedback({
         type: 'success',
         message:
-          'Shared to Chatbot — this announcement is now live as an official organisation broadcast.',
+          'Shared to WhatsApp Chatbot — live as an official organisation broadcast.',
       })
     } else {
       setShareFeedback({
@@ -166,37 +166,31 @@ export function TranslationCard({
   }
 
   return (
-    <Card className="overflow-hidden">
-      <CardHeader className="border-b border-border bg-surface-subtle py-4">
+    <Card className="overflow-hidden border-chat-broadcast-border/80">
+      <CardHeader className="border-b border-sage-border/70 bg-primary-soft/65 py-3 px-4 sm:px-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2">
-            <h2 className="text-base font-bold text-foreground">{meta.name}</h2>
+            <h2 className="text-[14px] font-semibold text-foreground">
+              {meta.name}
+            </h2>
             {meta.nativeName !== meta.name && (
               <span
                 className={cn(
-                  'text-sm font-semibold text-primary',
+                  'text-[13px] text-muted-foreground',
                   meta.scriptClass,
                 )}
               >
-                · {meta.nativeName}
+                {meta.nativeName}
               </span>
             )}
-            {isSameAsSource && (
-              <Badge variant="teal" className="text-[11px]">
-                Simplified version
-              </Badge>
-            )}
-            {translation.isEdited && (
-              <Badge variant="warning" className="text-[11px]">
-                Edited by you
-              </Badge>
-            )}
+            {isSameAsSource && <Badge variant="teal">Simplified</Badge>}
+            {translation.isEdited && <Badge variant="warning">Edited</Badge>}
           </div>
 
           <div className="flex flex-wrap items-center gap-1.5">
-            {/* Edit / Chatbot Broadcast Preview Switch */}
+            {/* Segmented Edit / Broadcast Preview Switch */}
             <div
-              className="inline-flex rounded-md border border-border bg-card p-0.5"
+              className="inline-flex rounded-full border border-sage-border/80 bg-card p-0.5"
               role="group"
               aria-label={`${meta.name} view mode`}
             >
@@ -205,7 +199,7 @@ export function TranslationCard({
                 onClick={() => setViewMode('edit')}
                 aria-pressed={viewMode === 'edit'}
                 className={cn(
-                  'inline-flex items-center gap-1.5 rounded-sm px-2.5 py-1 text-xs font-semibold transition-colors',
+                  'inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12px] font-medium transition-colors',
                   viewMode === 'edit'
                     ? 'bg-primary text-primary-foreground'
                     : 'text-muted-foreground hover:text-foreground',
@@ -219,14 +213,14 @@ export function TranslationCard({
                 onClick={() => setViewMode('preview')}
                 aria-pressed={viewMode === 'preview'}
                 className={cn(
-                  'inline-flex items-center gap-1.5 rounded-sm px-2.5 py-1 text-xs font-semibold transition-colors',
+                  'inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12px] font-medium transition-colors',
                   viewMode === 'preview'
                     ? 'bg-primary text-primary-foreground'
                     : 'text-muted-foreground hover:text-foreground',
                 )}
               >
                 <MessageSquareText className="h-3 w-3" />
-                Chatbot Preview
+                WhatsApp Chatbot Preview
               </button>
             </div>
 
@@ -242,11 +236,10 @@ export function TranslationCard({
                     ? `Stop reading ${meta.name} translation aloud`
                     : `Listen to ${meta.name} translation`
                 }
-                className="h-8 px-2.5 text-xs text-muted-foreground hover:text-foreground"
               >
                 {isSpeaking ? (
                   <>
-                    <Square className="h-3.5 w-3.5 fill-current text-primary" />
+                    <Square className="h-3 w-3 fill-current text-primary" />
                     Stop
                   </>
                 ) : (
@@ -264,45 +257,44 @@ export function TranslationCard({
                 variant="ghost"
                 size="sm"
                 onClick={() => onResetText(translation.language)}
-                className="h-8 px-2.5 text-xs text-muted-foreground hover:text-foreground"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
-                Reset draft
+                Reset
               </Button>
             )}
           </div>
         </div>
       </CardHeader>
 
-      <CardContent className="pt-5 space-y-3">
+      <CardContent className="pt-4 px-4 sm:px-5 space-y-3">
         <FactualChecksBanner summary={factualSummary} />
 
         {viewMode === 'edit' ? (
-          <div className="space-y-2">
+          <div className="space-y-1.5">
             <div className="flex items-center justify-between gap-2">
               <Label
                 htmlFor={textareaId}
-                className="text-xs text-muted-foreground font-medium"
+                className="text-[12px] text-muted-foreground font-normal"
               >
-                Review or edit this {meta.name} message before sharing to the
-                chatbot:
+                Edit the {meta.name} message directly — changes save
+                automatically.
               </Label>
-              <span className="text-xs text-muted-foreground tabular-nums">
-                {translation.editedText.length} characters
+              <span className="text-[11.5px] text-subtle-foreground tabular-nums">
+                {translation.editedText.length} chars
               </span>
             </div>
 
             <Textarea
               id={textareaId}
               lang={translation.language}
-              rows={7}
+              rows={6}
               value={translation.editedText}
               onChange={(e) => {
                 onChangeText(translation.language, e.target.value)
                 if (shareFeedback?.type === 'error') setShareFeedback(null)
               }}
               className={cn(
-                'min-h-[170px] resize-y text-[15.5px] bg-card',
+                'min-h-[156px] resize-y text-[14.5px] bg-card',
                 meta.scriptClass,
               )}
             />
@@ -318,9 +310,9 @@ export function TranslationCard({
         )}
 
         {copyError && (
-          <p className="text-xs font-medium text-destructive" role="alert">
-            Could not copy automatically. You can select the text above and copy
-            it manually.
+          <p className="text-[12px] font-medium text-destructive" role="alert">
+            Could not copy automatically. Select the text above to copy
+            manually.
           </p>
         )}
 
@@ -328,7 +320,7 @@ export function TranslationCard({
           <div
             role={shareFeedback.type === 'error' ? 'alert' : 'status'}
             className={cn(
-              'flex flex-wrap items-center justify-between gap-2 rounded-md border px-3 py-2 text-xs',
+              'flex flex-wrap items-center justify-between gap-2 rounded-[6px] border px-3 py-2 text-[12px]',
               shareFeedback.type === 'success'
                 ? 'border-success-border bg-success-bg text-success'
                 : 'border-destructive-border bg-destructive-bg text-destructive',
@@ -341,7 +333,7 @@ export function TranslationCard({
                 onClick={onOpenChatbot}
                 className="inline-flex items-center gap-1 font-semibold underline hover:no-underline"
               >
-                Open Public Chatbot
+                Open Public /chat
                 <ExternalLink className="h-3 w-3" />
               </button>
             )}
@@ -353,34 +345,35 @@ export function TranslationCard({
         </span>
       </CardContent>
 
-      <CardFooter className="flex-col items-stretch gap-3 bg-surface-subtle sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-xs text-muted-foreground">
+      <CardFooter className="flex-col items-stretch gap-2.5 bg-surface-subtle px-4 sm:px-5 py-3 sm:flex-row sm:items-center sm:justify-between">
+        <p className="text-[12px] text-muted-foreground">
           {isSharedToChatbot
-            ? 'Live in the public Community Assistant — edits above sync automatically.'
-            : 'Publishes this reviewed announcement into the public Community Assistant feed.'}
+            ? 'Live in the Public WhatsApp Chatbot — edits sync automatically.'
+            : 'Publishes this reviewed announcement into the Public WhatsApp Chatbot feed.'}
         </p>
 
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center shrink-0">
           <Button
             type="button"
             variant="outline"
+            size="sm"
             onClick={handleCopy}
             disabled={!trimmedText}
             className={cn(
-              'w-full sm:w-auto min-w-[136px]',
+              'w-full sm:w-auto',
               copied &&
                 'border-success-border bg-success-bg text-success hover:bg-success-bg',
             )}
           >
             {copied ? (
               <>
-                <Check className="h-4 w-4" />
-                Copied!
+                <Check className="h-3.5 w-3.5" />
+                Copied
               </>
             ) : (
               <>
-                <Copy className="h-4 w-4" />
-                Copy Message
+                <Copy className="h-3.5 w-3.5" />
+                Copy
               </>
             )}
           </Button>
@@ -389,23 +382,25 @@ export function TranslationCard({
             <Button
               type="button"
               variant="secondary"
+              size="sm"
               onClick={onOpenChatbot}
-              className="w-full sm:w-auto border-success-border bg-success-bg text-success hover:bg-[#dff0e5]"
+              className="w-full sm:w-auto border-success-border bg-success-bg text-success hover:bg-[#dfeee4]"
             >
-              <CheckCircle2 className="h-4 w-4" />
-              Shared to Chatbot · View
-              <ExternalLink className="h-3.5 w-3.5" />
+              <CheckCircle2 className="h-3.5 w-3.5" />
+              Shared to WhatsApp Chatbot · View
+              <ExternalLink className="h-3 w-3" />
             </Button>
           ) : (
             <Button
               type="button"
               variant="default"
+              size="sm"
               disabled={!trimmedText}
               onClick={handleShareClick}
               className="w-full sm:w-auto"
             >
-              <Megaphone className="h-4 w-4" />
-              Share to Chatbot
+              <Megaphone className="h-3.5 w-3.5" />
+              Share to WhatsApp Chatbot
             </Button>
           )}
         </div>

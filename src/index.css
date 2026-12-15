@@ -1,64 +1,133 @@
 @import "tailwindcss";
 
 :root {
-  /* Surfaces */
-  --background: #f3efe7;
-  --foreground: #1c2420;
+  /* =========================================================
+     BhashaBridge Tonal System (Forest, Sage & Refined Cream/Beige)
+     Retains the original beige, cream, sage & forest-green families
+     with subtly reduced yellow/orange undertones for a cleaner look.
+     ========================================================= */
+
+  /* Forest Green Tonal Ramp */
+  --forest-50: #edf7f0;
+  --forest-100: #d9eee0;
+  --forest-200: #b5ddc3;
+  --forest-600: #236e51;
+  --forest-700: #1a5f45;
+  --forest-800: #14533c;
+  --forest-900: #0e3d2c;
+
+  /* Sage Green Tonal Ramp */
+  --sage-50: #f2f8f4;
+  --sage-100: #e6f4ea;
+  --sage-200: #c5dccd;
+  --sage-300: #a2c3b0;
+  --sage-500: #567d6a;
+  --sage-600: #446c59;
+  --sage-700: #335445;
+
+  /* Refined Clean Beige & Cream Tonal Ramp (slightly cooler than original warm cream,
+     with reduced yellow/orange undertones while remaining distinctly cream/beige) */
+  --neutral-50: #fbfaf7;
+  --neutral-100: #f5f3ee;
+  --neutral-200: #f0ede7;
+  --neutral-250: #eeeae3;
+  --neutral-300: #e6e1d8;
+  --neutral-400: #d7d1c6;
+  --neutral-500: #c8c1b6;
+
+  /* Semantic Surfaces */
+  --background: var(--neutral-200);
+  --foreground: #1b221e;
   --card: #ffffff;
-  --card-foreground: #1c2420;
-  --surface-subtle: #f7f4ed;
-  --sidebar: #eae5da;
-  --sidebar-foreground: #1c2420;
-  --sidebar-border: #dcd6c8;
+  --card-foreground: #1b221e;
+  --surface-subtle: var(--neutral-100);
+  --sidebar: var(--neutral-300);
+  --sidebar-foreground: #1b221e;
+  --sidebar-border: var(--neutral-400);
 
-  /* Chat Surfaces */
-  --chat-canvas: #ece8de;
-  --chat-broadcast: #f4f8f5;
-  --chat-broadcast-border: #b8d1c4;
+  /* Conversational Surfaces (Original Chatbot Preview Character — Preserved) */
+  --chat-canvas: var(--neutral-250);
+  --chat-broadcast: #ffffff;
+  --chat-broadcast-border: var(--sage-200);
+  --chat-user: #daf3e4;
+  --chat-user-border: #bbe0ca;
+  --chat-user-foreground: #122d20;
 
-  /* Brand — Deep Forest Green & Muted Teal */
-  --primary: #1b4d3e;
-  --primary-hover: #143c30;
+  /* Brand & Accent Semantics */
+  --primary: var(--forest-800);
+  --primary-hover: var(--forest-900);
   --primary-foreground: #ffffff;
-  --primary-soft: #e7f1ec;
+  --primary-soft: var(--sage-100);
 
-  --secondary: #ede8dd;
-  --secondary-foreground: #27342e;
+  --sage: var(--sage-600);
+  --sage-soft: var(--sage-50);
+  --sage-border: var(--sage-200);
 
-  --accent: #e5f0eb;
-  --accent-foreground: #17463a;
+  --secondary: #e9e4db;
+  --secondary-foreground: #26332c;
 
-  --teal: #2a6a60;
-  --teal-soft: #e4f1ee;
+  --accent: var(--sage-100);
+  --accent-foreground: var(--forest-800);
 
-  /* Semantic */
-  --muted: #ede8dd;
-  --muted-foreground: #4c5952;
-  --border: #ddd7ca;
-  --input: #cfc8ba;
-  --ring: #1b4d3e;
+  --teal: #2e6b5c;
+  --teal-soft: #e8f4f0;
 
-  --whatsapp: #1d6b43;
-  --whatsapp-hover: #155635;
-  --whatsapp-soft: #e7f4ec;
+  /* Neutral Hairlines & Ink Hierarchy */
+  --muted: #e9e4db;
+  --muted-foreground: #505d56;
+  --subtle-foreground: #717d75;
+  --border: #dfd9ce;
+  --input: #cfc9be;
+  --ring: var(--forest-800);
 
-  --warning-bg: #fcf5e6;
-  --warning-border: #e6cfa0;
-  --warning-text: #744a08;
+  /* Channel & Status Tokens */
+  --whatsapp: #1c7846;
+  --whatsapp-hover: #155f37;
+  --whatsapp-soft: #e6f5ec;
 
-  --destructive: #a93226;
-  --destructive-bg: #fdf2f2;
-  --destructive-border: #ecc1bd;
+  --warning-bg: #fef7e6;
+  --warning-border: #e8d3a1;
+  --warning-text: #7a4f08;
+
+  --destructive: #c0392b;
+  --destructive-bg: #fdf2f1;
+  --destructive-border: #edc6c2;
   --destructive-foreground: #ffffff;
 
-  --success: #1f6a46;
-  --success-bg: #ebf6ef;
-  --success-border: #bddcc8;
+  --success: #167044;
+  --success-bg: #e7f6ed;
+  --success-border: #b9dec8;
 
-  --radius: 0.5rem;
+  --radius: 0.75rem;
 }
 
 @theme inline {
+  /* Tonal Ramp Utilities */
+  --color-forest-50: var(--forest-50);
+  --color-forest-100: var(--forest-100);
+  --color-forest-200: var(--forest-200);
+  --color-forest-600: var(--forest-600);
+  --color-forest-700: var(--forest-700);
+  --color-forest-800: var(--forest-800);
+  --color-forest-900: var(--forest-900);
+
+  --color-sage-50: var(--sage-50);
+  --color-sage-100: var(--sage-100);
+  --color-sage-200: var(--sage-200);
+  --color-sage-300: var(--sage-300);
+  --color-sage-500: var(--sage-500);
+  --color-sage-600: var(--sage-600);
+  --color-sage-700: var(--sage-700);
+
+  --color-neutral-50: var(--neutral-50);
+  --color-neutral-100: var(--neutral-100);
+  --color-neutral-200: var(--neutral-200);
+  --color-neutral-250: var(--neutral-250);
+  --color-neutral-300: var(--neutral-300);
+  --color-neutral-400: var(--neutral-400);
+  --color-neutral-500: var(--neutral-500);
+
+  /* Semantic Utilities */
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -70,10 +139,16 @@
   --color-chat-canvas: var(--chat-canvas);
   --color-chat-broadcast: var(--chat-broadcast);
   --color-chat-broadcast-border: var(--chat-broadcast-border);
+  --color-chat-user: var(--chat-user);
+  --color-chat-user-border: var(--chat-user-border);
+  --color-chat-user-foreground: var(--chat-user-foreground);
   --color-primary: var(--primary);
   --color-primary-hover: var(--primary-hover);
   --color-primary-foreground: var(--primary-foreground);
   --color-primary-soft: var(--primary-soft);
+  --color-sage: var(--sage);
+  --color-sage-soft: var(--sage-soft);
+  --color-sage-border: var(--sage-border);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-accent: var(--accent);
@@ -82,6 +157,7 @@
   --color-teal-soft: var(--teal-soft);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
+  --color-subtle-foreground: var(--subtle-foreground);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
@@ -99,9 +175,12 @@
   --color-success-bg: var(--success-bg);
   --color-success-border: var(--success-border);
 
-  --font-sans: "Plus Jakarta Sans", "Noto Sans Devanagari", "Noto Sans Bengali", system-ui, -apple-system, sans-serif;
-  --font-hindi: "Noto Sans Devanagari", "Plus Jakarta Sans", system-ui, sans-serif;
-  --font-bengali: "Noto Sans Bengali", "Plus Jakarta Sans", system-ui, sans-serif;
+  /* Bold Modern Display Typography (Cabinet Grotesk + Anek Devanagari & Bangla)
+     + Crisp Inter & Noto Sans for Body, Navigation, Forms, and Controls */
+  --font-display: "Cabinet Grotesk", "Anek Devanagari", "Anek Bangla", "Inter", system-ui, -apple-system, sans-serif;
+  --font-sans: "Inter", "Noto Sans Devanagari", "Noto Sans Bengali", system-ui, -apple-system, sans-serif;
+  --font-hindi: "Noto Sans Devanagari", "Inter", system-ui, sans-serif;
+  --font-bengali: "Noto Sans Bengali", "Inter", system-ui, sans-serif;
 }
 
 @layer base {
@@ -113,6 +192,7 @@
     background-color: var(--background);
     color: var(--foreground);
     font-family: var(--font-sans);
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
@@ -123,7 +203,22 @@
     min-height: 100vh;
     background-color: var(--background);
     color: var(--foreground);
+    font-size: 14px;
     line-height: 1.55;
+  }
+
+  /* Bold Modern Display Heading Hierarchy (Cabinet Grotesk + Anek Indic) */
+  h1 {
+    font-family: var(--font-display);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+  }
+
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: -0.02em;
   }
 
   button:not(:disabled),
@@ -133,25 +228,1101 @@
     cursor: pointer;
   }
 
-  /* High-visibility keyboard focus rings */
+  /* Crisp green focus ring for keyboard accessibility */
   :focus-visible {
     outline: 2px solid var(--ring);
     outline-offset: 2px;
   }
 }
 
-/* Script-specific line height and typography for Indian scripts */
+/* Bold modern display wordmark and section titles (Cabinet Grotesk 700) */
+.type-display {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+/* Primary organisation hero anchor on Dashboard (Cabinet Grotesk 900 Black) */
+.type-hero {
+  font-family: var(--font-display);
+  font-weight: 900;
+  letter-spacing: -0.035em;
+  line-height: 1.02;
+  animation: bb-heading-enter 220ms cubic-bezier(0.22, 1, 0.36, 1) 25ms both;
+}
+
+/* Bold primary page titles across all workspace screens (Cabinet Grotesk 800 ExtraBold) */
+.type-page-title {
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.06;
+  animation: bb-heading-enter 220ms cubic-bezier(0.22, 1, 0.36, 1) 25ms both;
+}
+
+/* =========================================================
+   Subtle, Cohesive BhashaBridge Animation System
+   1. Smooth page transitions (210ms)
+   2. Living doodle wallpaper accents (slow, sparse, understated)
+   3. Chatbot message, chip & typing animations (180–220ms)
+   4. Typography entrance transitions (220–240ms)
+   ========================================================= */
+
+@keyframes bb-page-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes bb-heading-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 4px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes bb-chat-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes bb-chat-out {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 5px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes bb-chip-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 4px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes bb-typing-dot {
+  0%,
+  70%,
+  100% {
+    opacity: 0.32;
+    transform: translate3d(0, 0, 0);
+  }
+  35% {
+    opacity: 1;
+    transform: translate3d(0, -2.5px, 0);
+  }
+}
+
+@keyframes bb-thinking-shimmer {
+  0%,
+  100% {
+    border-color: rgba(223, 217, 206, 0.85);
+  }
+  50% {
+    border-color: rgba(162, 195, 176, 0.95);
+  }
+}
+
+/* Living Doodle Ambient Keyframes (slow, sparse, GPU-composited only) */
+@keyframes bb-doodle-plane-drift {
+  0% {
+    opacity: 0;
+    transform: translate3d(-16px, 10px, 0) rotate(-6deg);
+  }
+  18% {
+    opacity: 1;
+  }
+  78% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(20px, -11px, 0) rotate(2deg);
+  }
+}
+
+@keyframes bb-doodle-envelope-flap {
+  0%,
+  56%,
+  100% {
+    transform: scaleY(1);
+  }
+  70%,
+  80% {
+    transform: scaleY(-0.55);
+  }
+}
+
+@keyframes bb-doodle-sparkle {
+  0%,
+  66%,
+  100% {
+    opacity: 0;
+    transform: rotate(0deg);
+  }
+  80% {
+    opacity: 1;
+    transform: rotate(12deg);
+  }
+  92% {
+    opacity: 0;
+    transform: rotate(20deg);
+  }
+}
+
+@keyframes bb-doodle-leaf-sway {
+  0%,
+  100% {
+    transform: rotate(-3deg) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: rotate(3.5deg) translate3d(2px, -2px, 0);
+  }
+}
+
+.bb-page-enter {
+  animation: bb-page-enter 210ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.bb-chat-in {
+  animation: bb-chat-in 210ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.bb-chat-out {
+  animation: bb-chat-out 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.bb-chip-enter {
+  animation: bb-chip-enter 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.bb-typing-dot {
+  display: inline-block;
+  width: 5.5px;
+  height: 5.5px;
+  border-radius: 9999px;
+  background-color: var(--primary);
+  animation: bb-typing-dot 1.2s ease-in-out infinite;
+}
+
+.bb-typing-dot:nth-child(2) {
+  animation-delay: 160ms;
+}
+
+.bb-typing-dot:nth-child(3) {
+  animation-delay: 320ms;
+}
+
+.bb-thinking-bubble {
+  animation:
+    bb-chat-in 190ms cubic-bezier(0.22, 1, 0.36, 1) both,
+    bb-thinking-shimmer 2.2s ease-in-out 200ms infinite;
+}
+
+.bb-doodle-plane {
+  animation: bb-doodle-plane-drift 18s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.bb-doodle-flap {
+  transform-box: fill-box;
+  transform-origin: top center;
+  animation: bb-doodle-envelope-flap 14s ease-in-out infinite;
+}
+
+.bb-doodle-sparkle-a {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: bb-doodle-sparkle 11s ease-in-out 2s infinite;
+}
+
+.bb-doodle-sparkle-b {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: bb-doodle-sparkle 15s ease-in-out 6s infinite;
+}
+
+.bb-doodle-leaf {
+  transform-box: fill-box;
+  transform-origin: bottom left;
+  animation: bb-doodle-leaf-sway 16s ease-in-out infinite;
+}
+
+/* =========================================================
+   Original BhashaBridge Character System Animations
+   (Chitthi, Bhasha, Pothi, Udaan — Idle, Wave, Thinking, Celebrate)
+   ========================================================= */
+
+@keyframes mc-shadow-breathe {
+  0%,
+  100% {
+    transform: scaleX(1);
+    opacity: 0.16;
+  }
+  50% {
+    transform: scaleX(0.93);
+    opacity: 0.12;
+  }
+}
+
+@keyframes mc-idle-breathe {
+  0%,
+  100% {
+    transform: translateY(0) scaleY(1);
+  }
+  50% {
+    transform: translateY(-2.4px) scaleY(1.015);
+  }
+}
+
+@keyframes mc-glide-hover {
+  0%,
+  100% {
+    transform: translate(0, 0) rotate(-2deg);
+  }
+  50% {
+    transform: translate(2.2px, -4px) rotate(2.2deg);
+  }
+}
+
+@keyframes mc-blink {
+  0%,
+  44%,
+  49%,
+  91%,
+  96%,
+  100% {
+    transform: scaleY(1);
+  }
+  46.5%,
+  93.5% {
+    transform: scaleY(0.08);
+  }
+}
+
+@keyframes mc-wave-hand {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  20% {
+    transform: rotate(-22deg);
+  }
+  40% {
+    transform: rotate(10deg);
+  }
+  60% {
+    transform: rotate(-18deg);
+  }
+  80% {
+    transform: rotate(6deg);
+  }
+}
+
+@keyframes mc-wave-body {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  35% {
+    transform: translateY(-3px) rotate(-3deg);
+  }
+  70% {
+    transform: translateY(-1.5px) rotate(2deg);
+  }
+}
+
+@keyframes mc-think-body {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-4deg);
+  }
+  50% {
+    transform: translateY(-3px) rotate(3deg);
+  }
+}
+
+@keyframes mc-thought-dot {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: translateY(0);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(-3px);
+  }
+}
+
+@keyframes mc-celebrate-hop {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+  30% {
+    transform: translateY(-6.5px) scale(1.028);
+  }
+  55% {
+    transform: translateY(-2px) scale(0.99);
+  }
+  75% {
+    transform: translateY(-4px) scale(1.012);
+  }
+}
+
+@keyframes mc-sparkle-pop {
+  0%,
+  100% {
+    opacity: 0.2;
+    transform: scale(0.75) rotate(0deg);
+  }
+  45% {
+    opacity: 1;
+    transform: scale(1.08) rotate(14deg);
+  }
+}
+
+@keyframes mc-sprout-sway {
+  0%,
+  100% {
+    transform: rotate(-5deg);
+  }
+  50% {
+    transform: rotate(6deg);
+  }
+}
+
+.bb-mascot .mc-body {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+}
+
+.bb-mascot .mc-shadow {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: mc-shadow-breathe 3.8s ease-in-out infinite;
+}
+
+.bb-mascot .mc-eyes-open {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: mc-blink 5.2s ease-in-out infinite;
+}
+
+.bb-mascot .mc-sprout {
+  transform-box: fill-box;
+  transform-origin: bottom center;
+  animation: mc-sprout-sway 4.2s ease-in-out infinite;
+}
+
+.bb-mascot .mc-hand-wave {
+  transform-box: fill-box;
+  transform-origin: left center;
+}
+
+.bb-mascot .expr-happy-eyes,
+.bb-mascot .expr-think-dots,
+.bb-mascot .expr-sparkles,
+.bb-mascot .expr-mouth-o,
+.bb-mascot .expr-mouth-big {
+  display: none;
+}
+
+.bb-mascot.mc-mood-idle .mc-body {
+  animation: mc-idle-breathe 3.8s ease-in-out infinite;
+}
+
+.bb-mascot.mc-char-udaan.mc-mood-idle .mc-body {
+  animation: mc-glide-hover 4.2s ease-in-out infinite;
+}
+
+.bb-mascot.mc-mood-wave .mc-body {
+  animation: mc-wave-body 2.2s ease-in-out infinite;
+}
+
+.bb-mascot.mc-mood-wave .mc-hand-wave {
+  animation: mc-wave-hand 1.35s ease-in-out infinite;
+}
+
+.bb-mascot.mc-mood-wave .expr-mouth-normal {
+  display: none;
+}
+
+.bb-mascot.mc-mood-wave .expr-mouth-big {
+  display: inline;
+}
+
+.bb-mascot.mc-mood-thinking .mc-body {
+  animation: mc-think-body 3.4s ease-in-out infinite;
+}
+
+.bb-mascot.mc-mood-thinking .mc-pupils {
+  transform: translate(1.8px, -1.8px);
+}
+
+.bb-mascot.mc-mood-thinking .expr-mouth-normal {
+  display: none;
+}
+
+.bb-mascot.mc-mood-thinking .expr-mouth-o {
+  display: inline;
+}
+
+.bb-mascot.mc-mood-thinking .expr-think-dots {
+  display: inline;
+}
+
+.bb-mascot.mc-mood-thinking .mc-dot-1 {
+  animation: mc-thought-dot 1.4s ease-in-out 0ms infinite;
+}
+
+.bb-mascot.mc-mood-thinking .mc-dot-2 {
+  animation: mc-thought-dot 1.4s ease-in-out 220ms infinite;
+}
+
+.bb-mascot.mc-mood-thinking .mc-dot-3 {
+  animation: mc-thought-dot 1.4s ease-in-out 440ms infinite;
+}
+
+.bb-mascot.mc-mood-celebrate .mc-body {
+  animation: mc-celebrate-hop 1.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.bb-mascot.mc-mood-celebrate .mc-hand-wave {
+  animation: mc-wave-hand 0.9s ease-in-out infinite;
+}
+
+.bb-mascot.mc-mood-celebrate .mc-eyes-open,
+.bb-mascot.mc-mood-celebrate .expr-mouth-normal {
+  display: none;
+}
+
+.bb-mascot.mc-mood-celebrate .expr-happy-eyes,
+.bb-mascot.mc-mood-celebrate .expr-mouth-big,
+.bb-mascot.mc-mood-celebrate .expr-sparkles {
+  display: inline;
+}
+
+.bb-mascot.mc-mood-celebrate .mc-sparkle-1 {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: mc-sparkle-pop 1.6s ease-in-out infinite;
+}
+
+.bb-mascot.mc-mood-celebrate .mc-sparkle-2 {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: mc-sparkle-pop 1.6s ease-in-out 380ms infinite;
+}
+
+/* =========================================================
+   Approved Chitti Dashboard Card Climber Greeting System
+   Back-facing card climb -> 2D turnaround -> grounded stand & wave
+   -> natural alternating-leg horizontal walk-off (Dashboard-only).
+   ========================================================= */
+
+@keyframes ch-climb-body {
+  0%,
+  100% {
+    transform: translateY(1px) rotate(-3.5deg);
+  }
+  25% {
+    transform: translateY(-2.5px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(1px) rotate(3.5deg);
+  }
+  75% {
+    transform: translateY(-2.5px) rotate(0deg);
+  }
+}
+
+@keyframes ch-climb-grip-l {
+  0%,
+  100% {
+    transform: translateY(-6px) rotate(-14deg);
+  }
+  50% {
+    transform: translateY(5px) rotate(12deg);
+  }
+}
+
+@keyframes ch-climb-grip-r {
+  0%,
+  100% {
+    transform: translateY(5px) rotate(-12deg);
+  }
+  50% {
+    transform: translateY(-6px) rotate(14deg);
+  }
+}
+
+@keyframes ch-climb-leg-l {
+  0%,
+  100% {
+    transform: translateY(2px) rotate(-10deg);
+  }
+  50% {
+    transform: translateY(-7px) rotate(16deg);
+  }
+}
+
+@keyframes ch-climb-leg-r {
+  0%,
+  100% {
+    transform: translateY(-7px) rotate(-16deg);
+  }
+  50% {
+    transform: translateY(2px) rotate(10deg);
+  }
+}
+
+@keyframes ch-walk-body {
+  0%,
+  50%,
+  100% {
+    transform: translateY(0px) rotate(0.8deg);
+  }
+  25%,
+  75% {
+    transform: translateY(-3px) rotate(-0.8deg);
+  }
+}
+
+@keyframes ch-walk-leg-l {
+  0% {
+    transform: translate(4.5px, 0px) rotate(-17deg);
+  }
+  25% {
+    transform: translate(0px, 0.5px) rotate(0deg);
+  }
+  50% {
+    transform: translate(-4.5px, 0px) rotate(20deg);
+  }
+  75% {
+    transform: translate(0px, -5.5px) rotate(3deg);
+  }
+  100% {
+    transform: translate(4.5px, 0px) rotate(-17deg);
+  }
+}
+
+@keyframes ch-walk-leg-r {
+  0% {
+    transform: translate(-4.5px, 0px) rotate(20deg);
+  }
+  25% {
+    transform: translate(0px, -5.5px) rotate(3deg);
+  }
+  50% {
+    transform: translate(4.5px, 0px) rotate(-17deg);
+  }
+  75% {
+    transform: translate(0px, 0.5px) rotate(0deg);
+  }
+  100% {
+    transform: translate(-4.5px, 0px) rotate(20deg);
+  }
+}
+
+@keyframes ch-walk-shadow {
+  0%,
+  50%,
+  100% {
+    transform: scaleX(1.03);
+    opacity: 0.16;
+  }
+  25%,
+  75% {
+    transform: scaleX(0.88);
+    opacity: 0.12;
+  }
+}
+
+@keyframes ch-blink {
+  0%,
+  34%,
+  50%,
+  100% {
+    transform: scaleY(1);
+  }
+  42% {
+    transform: scaleY(0.08);
+  }
+}
+
+@keyframes ch-wave-hand {
+  0% {
+    transform: rotate(-114deg);
+  }
+  24% {
+    transform: rotate(-128deg);
+  }
+  50% {
+    transform: rotate(-96deg);
+  }
+  76% {
+    transform: rotate(-125deg);
+  }
+  100% {
+    transform: rotate(-114deg);
+  }
+}
+
+.ch-svg .ch-turn-wrap {
+  transform-box: view-box;
+  transform-origin: 60px 72px;
+}
+
+.ch-svg .ch-body {
+  transform-box: view-box;
+  transform-origin: 60px 94px;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ch-svg .ch-leg-l {
+  transform-box: view-box;
+  transform-origin: 48.5px 89px;
+  transition: transform 200ms ease-out;
+}
+
+.ch-svg .ch-leg-r {
+  transform-box: view-box;
+  transform-origin: 71.5px 89px;
+  transition: transform 200ms ease-out;
+}
+
+.ch-svg .ch-arm-l {
+  transform-box: view-box;
+  transform-origin: 27px 65px;
+  transform: rotate(0deg);
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ch-svg .ch-arm-r {
+  transform-box: view-box;
+  transform-origin: 93px 65px;
+  transform: rotate(0deg);
+  transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ch-svg .ch-climb-arm-l {
+  transform-box: view-box;
+  transform-origin: 28px 54px;
+}
+
+.ch-svg .ch-climb-arm-r {
+  transform-box: view-box;
+  transform-origin: 92px 54px;
+}
+
+.ch-svg .ch-shadow {
+  transform-box: view-box;
+  transform-origin: 60px 104px;
+  transition:
+    transform 220ms ease,
+    opacity 220ms ease;
+}
+
+.ch-svg .ch-face,
+.ch-svg .ch-flap,
+.ch-svg .ch-side-depth {
+  transition:
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 220ms ease;
+}
+
+.ch-svg .ch-eyes {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.ch-svg .ch-pupils {
+  transition: transform 220ms ease;
+}
+
+.ch-svg .ch-layer-back {
+  display: none;
+}
+
+.ch-svg .ch-layer-front {
+  display: inline;
+}
+
+.ch-svg .ch-climb-arms {
+  display: none;
+}
+
+.ch-svg .ch-front-arms {
+  display: inline;
+}
+
+.ch-svg .ch-mouth-wave {
+  display: none;
+}
+
+/* 1. Back-facing climb up the target card edge */
+.ch-pose-climb-back .ch-layer-back {
+  display: inline;
+}
+
+.ch-pose-climb-back .ch-layer-front {
+  display: none;
+}
+
+.ch-pose-climb-back .ch-climb-arms {
+  display: inline;
+}
+
+.ch-pose-climb-back .ch-front-arms {
+  display: none;
+}
+
+.ch-pose-climb-back .ch-shadow {
+  opacity: 0;
+}
+
+.ch-pose-climb-back .ch-body {
+  animation: ch-climb-body 560ms ease-in-out infinite;
+}
+
+.ch-pose-climb-back .ch-climb-arm-l {
+  animation: ch-climb-grip-l 560ms ease-in-out infinite;
+}
+
+.ch-pose-climb-back .ch-climb-arm-r {
+  animation: ch-climb-grip-r 560ms ease-in-out infinite;
+}
+
+.ch-pose-climb-back .ch-leg-l {
+  animation: ch-climb-leg-l 560ms ease-in-out infinite;
+}
+
+.ch-pose-climb-back .ch-leg-r {
+  animation: ch-climb-leg-r 560ms ease-in-out infinite;
+}
+
+/* 2. Pull onto card top border (still facing card) */
+.ch-pose-pullup-back .ch-layer-back {
+  display: inline;
+}
+
+.ch-pose-pullup-back .ch-layer-front {
+  display: none;
+}
+
+.ch-pose-pullup-back .ch-climb-arms {
+  display: inline;
+}
+
+.ch-pose-pullup-back .ch-front-arms {
+  display: none;
+}
+
+.ch-pose-pullup-back .ch-shadow {
+  opacity: 0.1;
+  transform: scaleX(0.8);
+}
+
+.ch-pose-pullup-back .ch-climb-arm-l {
+  transform: translateY(4px) rotate(14deg);
+}
+
+.ch-pose-pullup-back .ch-climb-arm-r {
+  transform: translateY(4px) rotate(-14deg);
+}
+
+.ch-pose-pullup-back .ch-leg-l {
+  transform: translateY(-3px) rotate(8deg);
+}
+
+.ch-pose-pullup-back .ch-leg-r {
+  transform: translateY(-2px) rotate(-8deg);
+}
+
+/* 3. Smooth 2D turnaround on top of card (back -> front) */
+.ch-pose-turnaround-back .ch-layer-back {
+  display: inline;
+}
+
+.ch-pose-turnaround-back .ch-layer-front {
+  display: none;
+}
+
+.ch-pose-turnaround-back .ch-climb-arms {
+  display: none;
+}
+
+.ch-pose-turnaround-back .ch-front-arms {
+  display: inline;
+}
+
+.ch-pose-turnaround-back .ch-shadow {
+  opacity: 0.16;
+}
+
+.ch-pose-turnaround-front .ch-layer-back {
+  display: none;
+}
+
+.ch-pose-turnaround-front .ch-layer-front {
+  display: inline;
+}
+
+.ch-pose-turnaround-front .ch-shadow {
+  opacity: 0.16;
+}
+
+.ch-pose-turnaround-front .ch-side-depth {
+  opacity: 0;
+}
+
+/* 4. Standing securely on card — direct eye contact & natural blink */
+.ch-pose-stand-look .ch-shadow {
+  opacity: 0.16;
+  transform: scaleX(1);
+}
+
+.ch-pose-stand-look .ch-side-depth {
+  opacity: 0;
+}
+
+.ch-pose-stand-look .ch-eyes {
+  animation: ch-blink 880ms ease-in-out 1;
+}
+
+.ch-pose-stand-look .ch-arm-l,
+.ch-pose-stand-look .ch-arm-r {
+  transform: rotate(0deg);
+  animation: none;
+}
+
+/* 5a. Raise right hand smoothly */
+.ch-pose-raise .ch-shadow {
+  opacity: 0.16;
+}
+
+.ch-pose-raise .ch-side-depth {
+  opacity: 0;
+}
+
+.ch-pose-raise .ch-arm-l {
+  transform: rotate(0deg);
+  animation: none;
+}
+
+.ch-pose-raise .ch-arm-r {
+  transform: rotate(-114deg);
+  animation: none;
+}
+
+.ch-pose-raise .ch-mouth-normal {
+  display: none;
+}
+
+.ch-pose-raise .ch-mouth-wave {
+  display: inline;
+}
+
+/* 5b. Friendly wave */
+.ch-pose-wave .ch-shadow {
+  opacity: 0.16;
+}
+
+.ch-pose-wave .ch-side-depth {
+  opacity: 0;
+}
+
+.ch-pose-wave .ch-arm-l {
+  transform: rotate(0deg);
+  animation: none;
+}
+
+.ch-pose-wave .ch-arm-r {
+  transform: rotate(-114deg);
+  animation: ch-wave-hand 860ms ease-in-out infinite;
+}
+
+.ch-pose-wave .ch-mouth-normal {
+  display: none;
+}
+
+.ch-pose-wave .ch-mouth-wave {
+  display: inline;
+}
+
+/* 6. Lower right hand */
+.ch-pose-lower .ch-shadow {
+  opacity: 0.16;
+}
+
+.ch-pose-lower .ch-side-depth {
+  opacity: 0;
+}
+
+.ch-pose-lower .ch-arm-l,
+.ch-pose-lower .ch-arm-r {
+  transform: rotate(0deg);
+  animation: none;
+}
+
+/* 7. Turn toward exit direction */
+.ch-pose-turn-exit .ch-shadow {
+  opacity: 0.16;
+}
+
+.ch-pose-turn-exit .ch-side-depth {
+  opacity: 1;
+}
+
+.ch-pose-turn-exit .ch-face {
+  transform: translateX(5.5px);
+}
+
+.ch-pose-turn-exit .ch-flap {
+  transform: translateX(2.8px);
+}
+
+.ch-pose-turn-exit .ch-pupils {
+  transform: translateX(1.5px);
+}
+
+.ch-pose-turn-exit .ch-arm-l,
+.ch-pose-turn-exit .ch-arm-r {
+  transform: rotate(0deg);
+  animation: none;
+}
+
+/* 8. Natural horizontal walk all the way off-screen (hands lowered & still) */
+.ch-pose-walk .ch-side-depth {
+  opacity: 1;
+}
+
+.ch-pose-walk .ch-face {
+  transform: translateX(5.5px);
+}
+
+.ch-pose-walk .ch-flap {
+  transform: translateX(2.8px);
+}
+
+.ch-pose-walk .ch-pupils {
+  transform: translateX(1.5px);
+}
+
+.ch-pose-walk .ch-body {
+  animation: ch-walk-body 500ms ease-in-out infinite;
+}
+
+.ch-pose-walk .ch-leg-l {
+  animation: ch-walk-leg-l 500ms ease-in-out infinite;
+}
+
+.ch-pose-walk .ch-leg-r {
+  animation: ch-walk-leg-r 500ms ease-in-out infinite;
+}
+
+.ch-pose-walk .ch-shadow {
+  animation: ch-walk-shadow 500ms ease-in-out infinite;
+}
+
+.ch-pose-walk .ch-arm-l,
+.ch-pose-walk .ch-arm-r {
+  transform: rotate(0deg);
+  animation: none;
+}
+
+/* Respect user reduced-motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .bb-doodle-plane,
+  .bb-doodle-flap,
+  .bb-doodle-sparkle-a,
+  .bb-doodle-sparkle-b,
+  .bb-doodle-leaf,
+  .bb-typing-dot,
+  .bb-thinking-bubble,
+  .bb-mascot *,
+  .ch-svg * {
+    animation: none !important;
+  }
+
+  .bb-doodle-sparkle-a,
+  .bb-doodle-sparkle-b {
+    opacity: 0 !important;
+  }
+}
+
+/* =========================================================
+   Approved 20x BhashaBridge Hand-Drawn Doodle Wallpaper
+   480 seamless organic illustrations per 480x480 tile
+   Warm Muted Taupe linework (#7e6f61) on cream/beige surfaces.
+   ========================================================= */
+
+/* 1. Chatbot Preview & Public /chat Wallpaper (12.5% Muted Taupe on #eeeae3) */
+.chat-wallpaper {
+  background-color: var(--chat-canvas);
+  background-image: url("/patterns/doodle-20x-taupe-chat.svg");
+  background-size: 480px 480px;
+}
+
+/* 2. Portal Workspace Screens (Dashboard, Studio, Updates, Knowledge Base,
+      Assistant Setup, History, Settings — 10.5% Muted Taupe on #f0ede7) */
+.portal-canvas,
+.portal-canvas-studio,
+.portal-canvas-knowledge {
+  background-color: var(--background);
+  background-image: url("/patterns/doodle-20x-taupe-portal.svg");
+  background-size: 480px 480px;
+}
+
+/* Script-specific line height and typography for Indian scripts
+   (preserved cleanly on Noto Sans Devanagari & Noto Sans Bengali) */
 .script-en {
   font-family: var(--font-sans);
-  line-height: 1.62;
+  line-height: 1.6;
 }
 
 .script-hi {
   font-family: var(--font-hindi);
+  font-variation-settings: normal;
   line-height: 1.78;
 }
 
 .script-bn {
   font-family: var(--font-bengali);
+  font-variation-settings: normal;
   line-height: 1.78;
 }

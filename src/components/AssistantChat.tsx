@@ -8,22 +8,23 @@ import type {
 import type { LanguageCode } from '@shared/types'
 import {
   AlertCircle,
+  ArrowRight,
   BookOpen,
   Bot,
   Calendar,
   Info,
-  Loader2,
   Megaphone,
-  MessageSquareReply,
   RotateCcw,
   Send,
   ShieldAlert,
   ShieldCheck,
 } from 'lucide-react'
+import { BhashaMascot } from '@/components/BhashaMascot'
+import { LivingDoodleLayer } from '@/components/LivingDoodleLayer'
 import { Alert } from '@/components/ui/alert'
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { ChatApiError, sendAssistantChatMessage } from '@/lib/api'
+import { buildFollowUpSuggestions } from '@/lib/chatSuggestions'
 import { LANGUAGE_MAP } from '@/lib/constants'
 import {
   DEMO_CONVERSATION_SCENARIOS,
@@ -78,18 +79,18 @@ function saveSessionMessages(messages: ChatUiMessage[]): void {
 function getUiCopy(lang: LanguageCode) {
   if (lang === 'hi') {
     return {
-      placeholder: 'अपना प्रश्न यहाँ लिखें (हिन्दी, বাংলা या English में)...',
+      placeholder: 'अपना प्रश्न यहाँ लिखें...',
       send: 'भेजें',
       thinking: 'स्वीकृत जानकारी और घोषणाएँ जाँची जा रही हैं...',
       officialAnnouncement: 'आधिकारिक घोषणा',
       publishedBy: 'प्रकाशित द्वारा',
       latestBadge: 'नवीनतम',
-      askAbout: 'इस घोषणा के बारे में पूछें',
+      askAbout: 'इसके बारे में पूछें',
       askPromptPrefix: 'कृपया इस घोषणा के बारे में बताएं:',
       suggestedHeading: 'बातचीत शुरू करने के लिए प्रश्न चुनें',
       followUpHeading: 'आप यह भी पूछ सकते हैं',
       safeTestLabel: 'सुरक्षा जाँच (अनुपलब्ध जानकारी)',
-      reset: 'चैट साफ़ करें',
+      reset: 'साफ़ करें',
       sourceLabel: 'स्रोत',
       announcementLabel: 'घोषणा',
       aiAssistantTag: 'एआई सहायक',
@@ -101,18 +102,18 @@ function getUiCopy(lang: LanguageCode) {
   }
   if (lang === 'bn') {
     return {
-      placeholder: 'আপনার প্রশ্ন এখানে লিখুন (বাংলা, हिन्दी বা English-এ)...',
+      placeholder: 'আপনার প্রশ্ন এখানে লিখুন...',
       send: 'পাঠান',
       thinking: 'অনুমোদিত তথ্য ও ঘোষণা যাচাই করা হচ্ছে...',
       officialAnnouncement: 'অফিশিয়াল ঘোষণা',
       publishedBy: 'প্রকাশক',
       latestBadge: 'সর্বশেষ',
-      askAbout: 'এই ঘোষণা সম্পর্কে জিজ্ঞাসা করুন',
+      askAbout: 'এটি সম্পর্কে জিজ্ঞাসা করুন',
       askPromptPrefix: 'অনুগ্রহ করে এই ঘোষণাটি সম্পর্কে জানান:',
       suggestedHeading: 'কথোপকথন শুরু করতে একটি প্রশ্ন বেছে নিন',
       followUpHeading: 'আপনি আরও জিজ্ঞাসা করতে পারেন',
       safeTestLabel: 'নিরাপত্তা যাচাই (অজানা তথ্য)',
-      reset: 'চ্যাট মুছুন',
+      reset: 'মুছুন',
       sourceLabel: 'উৎস',
       announcementLabel: 'ঘোষণা',
       aiAssistantTag: 'এআই সহায়ক',
@@ -125,21 +126,21 @@ function getUiCopy(lang: LanguageCode) {
   return {
     placeholder: 'Ask a question or reply to an announcement...',
     send: 'Send',
-    thinking: 'Checking approved information and announcements...',
+    thinking: 'Checking approved knowledge and announcements...',
     officialAnnouncement: 'Official Announcement',
     publishedBy: 'Published by',
     latestBadge: 'Latest',
-    askAbout: 'Ask about this announcement',
+    askAbout: 'Ask about this',
     askPromptPrefix: 'Tell me more about this announcement:',
-    suggestedHeading: 'Start a conversation',
-    followUpHeading: 'Suggested follow-up questions',
+    suggestedHeading: 'Suggested questions',
+    followUpHeading: 'Continue the conversation',
     safeTestLabel: 'Test safe boundary (unspecified detail)',
-    reset: 'Clear chat',
+    reset: 'Clear',
     sourceLabel: 'Source',
     announcementLabel: 'Announcement',
     aiAssistantTag: 'AI Assistant',
     youLabel: 'You',
-    unansweredNote: 'Not specified in approved records',
+    unansweredNote: 'Not in approved records',
     pausedTitle: 'This assistant is currently paused',
     pausedBody:
       'Please contact the organisation directly for programme information.',
@@ -181,6 +182,17 @@ function buildStarterQuestions(
   return questions
 }
 
+function formatMessageTime(iso: string): string {
+  try {
+    return new Intl.DateTimeFormat('en-IN', {
+      hour: 'numeric',
+      minute: '2-digit',
+    }).format(new Date(iso))
+  } catch {
+    return ''
+  }
+}
+
 function renderFormattedMessage(content: string) {
   const blocks = content
     .trim()
@@ -191,7 +203,7 @@ function renderFormattedMessage(content: string) {
   if (blocks.length === 0) return null
 
   return (
-    <div className="space-y-2.5">
+    <div className="space-y-2">
       {blocks.map((block, blockIdx) => {
         const lines = block
           .split('\n')
@@ -207,7 +219,7 @@ function renderFormattedMessage(content: string) {
           return (
             <ul
               key={blockIdx}
-              className="list-disc pl-5 space-y-1.5 leading-relaxed"
+              className="list-disc pl-4 space-y-1 leading-relaxed"
             >
               {lines.map((line, lineIdx) => (
                 <li key={lineIdx}>{line.replace(/^[-*•]\s+/, '')}</li>
@@ -220,7 +232,7 @@ function renderFormattedMessage(content: string) {
           return (
             <ol
               key={blockIdx}
-              className="list-decimal pl-5 space-y-1.5 leading-relaxed"
+              className="list-decimal pl-4 space-y-1 leading-relaxed"
             >
               {lines.map((line, lineIdx) => (
                 <li key={lineIdx}>{line.replace(/^\d+[.)]\s+/, '')}</li>
@@ -301,7 +313,7 @@ export function AssistantChat({
     )
     if (!hasHopeDemo) return base
     const scenarioPrompts = activeScenario.prompts[activeLanguage]
-    return Array.from(new Set([base[0], ...scenarioPrompts])).slice(0, 5)
+    return Array.from(new Set([base[0], ...scenarioPrompts])).slice(0, 4)
   }, [
     hasHopeDemo,
     activeScenario,
@@ -310,18 +322,36 @@ export function AssistantChat({
     communityUpdates,
   ])
 
-  // Persist visitor/AI conversation in sessionStorage across view refreshes
   useEffect(() => {
     saveSessionMessages(messages)
   }, [messages])
 
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    bottomRef.current?.scrollIntoView({
+      behavior: prefersReducedMotion ? 'auto' : 'smooth',
+      block: 'nearest',
+    })
   }, [messages, isSending, communityUpdates.length])
 
-  const handleSend = async (overrideText?: string) => {
+  const handleSend = async (
+    overrideText?: string,
+    overrideLanguage?: LanguageCode,
+  ) => {
     const question = (overrideText ?? inputText).trim()
     if (!question || isSending || !config.enabled) return
+
+    const requestLanguage: LanguageCode =
+      overrideLanguage && availableLanguages.includes(overrideLanguage)
+        ? overrideLanguage
+        : activeLanguage
+
+    if (overrideLanguage && availableLanguages.includes(overrideLanguage)) {
+      setSelectedLanguage(overrideLanguage)
+    }
 
     setErrorMessage(null)
     setLastFailedQuestion(null)
@@ -330,11 +360,10 @@ export function AssistantChat({
       id: `user-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
       role: 'user',
       content: question,
-      language: activeLanguage,
+      language: requestLanguage,
       createdAt: new Date().toISOString(),
     }
 
-    // Send up to 16 recent turns in exact sequence for continuous multi-turn context
     const historyPayload = messages.slice(-16).map((m) => ({
       role: m.role,
       content: m.content,
@@ -354,7 +383,7 @@ export function AssistantChat({
 
       const response = await sendAssistantChatMessage({
         message: question,
-        language: activeLanguage,
+        language: requestLanguage,
         history: historyPayload,
         assistant: {
           name: config.name,
@@ -365,6 +394,13 @@ export function AssistantChat({
         knowledgeEntries: approvedEntries,
         communityUpdates: approvedUpdates,
       })
+
+      if (
+        availableLanguages.includes(response.language) &&
+        response.language !== requestLanguage
+      ) {
+        setSelectedLanguage(response.language)
+      }
 
       const assistantMsg: ChatUiMessage = {
         id: `asst-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
@@ -416,40 +452,56 @@ export function AssistantChat({
   }
 
   const lastMessage = messages[messages.length - 1]
+  const assistantTurnCount = messages.reduce(
+    (count, msg) => count + (msg.role === 'assistant' ? 1 : 0),
+    0,
+  )
   const activeContextualFollowUps =
-    !isSending &&
-    lastMessage?.role === 'assistant' &&
-    lastMessage.suggestedFollowUps &&
-    lastMessage.suggestedFollowUps.length > 0
-      ? lastMessage.suggestedFollowUps
+    !isSending && lastMessage?.role === 'assistant'
+      ? buildFollowUpSuggestions(
+          lastMessage.suggestedFollowUps ?? [],
+          activeLanguage,
+          [...availableLanguages],
+          assistantTurnCount,
+        )
       : []
 
   return (
     <div
       className={cn(
-        'flex flex-col overflow-hidden rounded-lg border border-border bg-card shadow-[0_1px_3px_rgba(28,36,32,0.06)]',
+        'flex flex-col overflow-hidden rounded-[14px] border border-border bg-card shadow-[0_1px_4px_rgba(20,30,24,0.06)]',
         standalone ? 'min-h-[calc(100vh-5.5rem)]' : 'min-h-[640px]',
       )}
     >
-      {/* Chat Header */}
-      <div className="border-b border-border bg-primary px-4 py-3.5 text-primary-foreground sm:px-5">
+      {/* Clean Messenger Header */}
+      <div className="border-b border-border bg-card px-4 py-3 sm:px-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white/15">
-              <Bot className="h-5 w-5 text-white" />
+            <div className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-sage-border bg-primary-soft shadow-[0_1px_2px_rgba(20,83,60,0.12)]">
+              <BhashaMascot
+                character="bhasha"
+                mood={isSending ? 'thinking' : 'idle'}
+                size={36}
+              />
+              <span
+                className={cn(
+                  'absolute right-0 bottom-0 h-2.5 w-2.5 rounded-full ring-2 ring-card',
+                  config.enabled ? 'bg-success' : 'bg-subtle-foreground',
+                )}
+              />
             </div>
             <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2">
-                <h2 className="text-base font-bold leading-tight truncate">
+              <div className="flex items-center gap-2">
+                <h2 className="text-[14.5px] font-semibold tracking-[-0.015em] text-foreground truncate">
                   {config.name}
                 </h2>
                 {hasHopeDemo && (
-                  <span className="rounded-xs bg-white/15 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-primary-foreground/95">
+                  <span className="rounded-full bg-primary-soft px-2 py-0.5 text-[10.5px] font-medium text-primary">
                     Demo
                   </span>
                 )}
               </div>
-              <p className="text-xs text-primary-foreground/85 truncate mt-0.5">
+              <p className="text-[12px] text-muted-foreground truncate">
                 {config.organisationName.trim() ||
                   'Verified Community Information'}
               </p>
@@ -457,8 +509,9 @@ export function AssistantChat({
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
+            {/* Refined Segmented Language Control */}
             <div
-              className="inline-flex rounded-md bg-black/20 p-0.5"
+              className="inline-flex rounded-full border border-border bg-surface-subtle p-0.5"
               role="group"
               aria-label="Chat language"
             >
@@ -472,11 +525,11 @@ export function AssistantChat({
                     aria-pressed={active}
                     onClick={() => setSelectedLanguage(code)}
                     className={cn(
-                      'rounded-sm px-2.5 py-1 text-xs font-semibold transition-colors',
+                      'rounded-full px-2.5 py-1 text-[12px] font-medium transition-colors duration-150',
                       meta.scriptClass,
                       active
-                        ? 'bg-white text-primary shadow-2xs'
-                        : 'text-primary-foreground/85 hover:text-white',
+                        ? 'bg-card text-primary shadow-[0_1px_2px_rgba(20,30,24,0.08)]'
+                        : 'text-muted-foreground hover:text-foreground',
                     )}
                   >
                     {meta.nativeName}
@@ -486,15 +539,16 @@ export function AssistantChat({
             </div>
 
             {messages.length > 0 && (
-              <button
+              <Button
                 type="button"
+                variant="ghost"
+                size="sm"
                 onClick={handleReset}
-                className="inline-flex items-center gap-1.5 rounded-md bg-white/15 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-white/25 transition-colors"
                 aria-label={uiCopy.reset}
               >
                 <RotateCcw className="h-3.5 w-3.5" />
                 <span className="hidden sm:inline">{uiCopy.reset}</span>
-              </button>
+              </Button>
             )}
           </div>
         </div>
@@ -502,46 +556,48 @@ export function AssistantChat({
 
       {/* Paused State */}
       {!config.enabled ? (
-        <div className="flex flex-1 flex-col items-center justify-center p-6 sm:p-8 bg-chat-canvas">
-          <div className="w-full max-w-sm rounded-lg border border-border bg-card p-6 text-center shadow-[0_1px_3px_rgba(28,36,32,0.08)] space-y-3">
-            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-lg bg-surface-subtle border border-border text-muted-foreground">
-              <Info className="h-6 w-6" />
+        <div className="flex flex-1 flex-col items-center justify-center p-6 sm:p-8 chat-wallpaper">
+          <div className="w-full max-w-sm rounded-[14px] border border-border bg-card p-6 text-center shadow-[0_1px_3px_rgba(20,30,24,0.07)] space-y-2.5">
+            <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-surface-subtle border border-border text-muted-foreground">
+              <Info className="h-5 w-5" />
             </div>
-            <h3 className="text-base font-semibold text-foreground">
+            <h3 className="text-[15px] font-semibold text-foreground">
               {uiCopy.pausedTitle}
             </h3>
-            <p className="text-sm text-muted-foreground leading-relaxed">
+            <p className="text-[13px] text-muted-foreground leading-relaxed">
               {uiCopy.pausedBody}
             </p>
           </div>
         </div>
       ) : (
         <>
-          {/* Unified Conversation Feed */}
-          <div className="flex-1 overflow-y-auto bg-chat-canvas px-3.5 py-5 sm:px-5 space-y-4">
-            {/* 1. AI Assistant Welcome Message */}
-            <div className="flex flex-col items-start gap-1.5">
-              <div className="flex items-center gap-1.5 px-1 text-[11px] font-semibold text-muted-foreground">
+          {/* Unified Conversation Feed with Subtle Living Community Doodle Wallpaper */}
+          <div className="relative flex-1 overflow-hidden chat-wallpaper flex flex-col">
+            <LivingDoodleLayer variant="chat" />
+            <div className="relative z-10 flex-1 overflow-y-auto px-4 py-5 sm:px-6 space-y-4">
+            {/* 1. AI Assistant Welcome Bubble */}
+            <div className="flex flex-col items-start gap-1 bb-chat-in">
+              <div className="flex items-center gap-1.5 px-1 text-[11.5px] font-medium text-muted-foreground">
                 <Bot className="h-3.5 w-3.5 text-primary" />
                 <span>
                   {config.name} · {uiCopy.aiAssistantTag}
                 </span>
               </div>
-              <div className="max-w-[94%] sm:max-w-[84%] rounded-xl rounded-bl-xs border border-border bg-card px-4 py-3.5 shadow-[0_1px_3px_rgba(28,36,32,0.08)] space-y-2.5">
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-2">
-                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary">
+              <div className="max-w-[94%] sm:max-w-[82%] rounded-[16px] rounded-tl-[4px] border border-border/85 bg-card px-4 py-3.5 shadow-[0_1px_2px_rgba(20,30,24,0.06)] space-y-3">
+                <div className="text-[13.5px] text-foreground">
+                  {renderFormattedMessage(config.welcomeMessage)}
+                </div>
+                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-2.5 text-[11.5px] text-muted-foreground">
+                  <span className="inline-flex items-center gap-1.5 font-medium text-primary">
                     <ShieldCheck className="h-3.5 w-3.5 shrink-0" />
-                    Approved organisation knowledge &amp; announcements
+                    Approved organisation knowledge
                   </span>
-                  <span className="text-[11px] font-medium text-muted-foreground tabular-nums">
+                  <span className="tabular-nums text-subtle-foreground">
                     {publishedEntries.length}{' '}
                     {publishedEntries.length === 1 ? 'programme' : 'programmes'}{' '}
                     · {communityUpdates.length}{' '}
                     {communityUpdates.length === 1 ? 'update' : 'updates'}
                   </span>
-                </div>
-                <div className="text-[14.5px] text-foreground">
-                  {renderFormattedMessage(config.welcomeMessage)}
                 </div>
               </div>
             </div>
@@ -564,83 +620,86 @@ export function AssistantChat({
                     <article
                       key={update.id}
                       data-testid="organisation-broadcast-message"
-                      className="flex flex-col items-start gap-1.5"
+                      className="max-w-[96%] sm:max-w-[86%] bb-chat-in"
                     >
-                      <div className="flex flex-wrap items-center gap-1.5 px-1 text-[11px] font-bold text-primary">
-                        <Megaphone className="h-3.5 w-3.5 shrink-0" />
-                        <span>
-                          {orgDisplayName} — {uiCopy.officialAnnouncement}
-                        </span>
-                        {isLatest && (
-                          <Badge
-                            variant="success"
-                            className="text-[10px] py-0 px-1.5"
-                          >
-                            {uiCopy.latestBadge}
-                          </Badge>
-                        )}
-                      </div>
-
-                      <div className="w-full max-w-[96%] sm:max-w-[88%] rounded-xl border border-chat-broadcast-border border-l-4 border-l-primary bg-chat-broadcast px-4 py-4 shadow-[0_1px_3px_rgba(28,36,32,0.08)] space-y-2.5">
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                          <div className="flex flex-wrap items-center gap-1.5">
-                            <Badge variant="default" className="text-[11px]">
-                              {update.category}
-                            </Badge>
-                            {update.effectiveDate && (
-                              <span className="inline-flex items-center gap-1 text-[11px] font-medium text-muted-foreground">
-                                <Calendar className="h-3 w-3 text-primary" />
-                                {update.effectiveDate}
+                      <div className="overflow-hidden rounded-[14px] border border-chat-broadcast-border bg-chat-broadcast shadow-[0_1px_3px_rgba(20,30,24,0.07)]">
+                        {/* Authoritative Organisation Header Strip */}
+                        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-sage-border/75 bg-primary-soft px-4 py-2">
+                          <div className="flex items-center gap-1.5 text-[11.5px] font-semibold text-primary">
+                            <Megaphone className="h-3.5 w-3.5 shrink-0" />
+                            <span>
+                              {orgDisplayName} · {uiCopy.officialAnnouncement}
+                            </span>
+                          </div>
+                          <div className="flex items-center gap-2 text-[11px]">
+                            {isLatest && (
+                              <span className="rounded-full bg-primary px-2 py-0.5 text-[10px] font-medium text-primary-foreground">
+                                {uiCopy.latestBadge}
+                              </span>
+                            )}
+                            {update.publishedAt && (
+                              <span className="text-muted-foreground tabular-nums">
+                                {formatShortDate(update.publishedAt)}
                               </span>
                             )}
                           </div>
-                          {update.publishedAt && (
-                            <span className="text-[11px] text-muted-foreground">
-                              {formatShortDate(update.publishedAt)}
+                        </div>
+
+                        {/* Broadcast Content */}
+                        <div className="p-4 space-y-2.5">
+                          <div className="flex flex-wrap items-center gap-2 text-[11.5px] text-muted-foreground">
+                            <span className="font-medium text-foreground">
+                              {update.category}
                             </span>
-                          )}
-                        </div>
+                            {update.effectiveDate && (
+                              <>
+                                <span className="text-subtle-foreground">·</span>
+                                <span className="inline-flex items-center gap-1">
+                                  <Calendar className="h-3 w-3 text-sage" />
+                                  {update.effectiveDate}
+                                </span>
+                              </>
+                            )}
+                          </div>
 
-                        <h3
-                          lang={localized.matchedLanguage}
-                          className={cn(
-                            'text-[15.5px] font-bold tracking-[-0.01em] text-foreground break-words [overflow-wrap:anywhere]',
-                            locMeta.scriptClass,
-                          )}
-                        >
-                          {localized.title}
-                        </h3>
+                          <h3
+                            lang={localized.matchedLanguage}
+                            className="type-display text-[17px] sm:text-[18px] text-foreground break-words [overflow-wrap:anywhere]"
+                          >
+                            {localized.title}
+                          </h3>
 
-                        <div
-                          lang={localized.matchedLanguage}
-                          className={cn(
-                            'text-[14.5px] text-foreground',
-                            locMeta.scriptClass,
-                          )}
-                        >
-                          {renderFormattedMessage(localized.body)}
-                        </div>
-
-                        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-chat-broadcast-border pt-2.5">
-                          <span className="text-[11.5px] font-medium text-muted-foreground">
-                            {uiCopy.publishedBy} {orgDisplayName}
-                          </span>
-                          <button
-                            type="button"
-                            disabled={isSending}
-                            onClick={() =>
-                              void handleSend(
-                                `${uiCopy.askPromptPrefix} "${localized.title}"`,
-                              )
-                            }
+                          <div
+                            lang={localized.matchedLanguage}
                             className={cn(
-                              'inline-flex items-center gap-1.5 rounded-md border border-chat-broadcast-border bg-card px-2.5 py-1.5 text-xs font-semibold text-primary shadow-[0_1px_1px_rgba(28,36,32,0.05)] hover:border-primary hover:bg-primary-soft transition-colors disabled:opacity-50',
-                              activeMeta.scriptClass,
+                              'text-[13.5px] text-foreground/90',
+                              locMeta.scriptClass,
                             )}
                           >
-                            <MessageSquareReply className="h-3.5 w-3.5 shrink-0" />
-                            <span>{uiCopy.askAbout}</span>
-                          </button>
+                            {renderFormattedMessage(localized.body)}
+                          </div>
+
+                          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-2.5">
+                            <span className="text-[11.5px] text-subtle-foreground">
+                              {uiCopy.publishedBy} {orgDisplayName}
+                            </span>
+                            <button
+                              type="button"
+                              disabled={isSending}
+                              onClick={() =>
+                                void handleSend(
+                                  `${uiCopy.askPromptPrefix} "${localized.title}"`,
+                                )
+                              }
+                              className={cn(
+                                'inline-flex items-center gap-1 text-[12px] font-medium text-primary hover:underline disabled:opacity-50',
+                                activeMeta.scriptClass,
+                              )}
+                            >
+                              <span>{uiCopy.askAbout}</span>
+                              <ArrowRight className="h-3 w-3 shrink-0" />
+                            </button>
+                          </div>
                         </div>
                       </div>
                     </article>
@@ -651,54 +710,59 @@ export function AssistantChat({
 
             {/* 3. Conversation Starter Prompts (before first user turn) */}
             {messages.length === 0 && (
-              <div className="space-y-2.5 pt-1">
-                <p
-                  className={cn(
-                    'text-xs font-semibold text-foreground/80 px-0.5',
-                    activeMeta.scriptClass,
-                  )}
-                >
-                  {uiCopy.suggestedHeading}
-                </p>
-
-                {hasHopeDemo && (
-                  <div
-                    className="flex flex-wrap gap-1.5"
-                    role="tablist"
-                    aria-label="Conversation topics"
+              <div className="space-y-2.5 pt-0.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p
+                    className={cn(
+                      'text-[11.5px] font-medium text-muted-foreground',
+                      activeMeta.scriptClass,
+                    )}
                   >
-                    {DEMO_CONVERSATION_SCENARIOS.map((scenario) => {
-                      const active = scenario.id === activeScenario.id
-                      return (
-                        <button
-                          key={scenario.id}
-                          type="button"
-                          role="tab"
-                          aria-selected={active}
-                          onClick={() => setSelectedScenarioId(scenario.id)}
-                          className={cn(
-                            'rounded-md border px-2.5 py-1 text-xs font-semibold transition-colors shadow-[0_1px_1px_rgba(28,36,32,0.04)]',
-                            active
-                              ? 'border-primary bg-primary text-primary-foreground'
-                              : 'border-border bg-card text-foreground hover:border-primary/50 hover:bg-primary-soft',
-                          )}
-                        >
-                          {scenario.title}
-                        </button>
-                      )
-                    })}
-                  </div>
-                )}
+                    {uiCopy.suggestedHeading}
+                  </p>
+
+                  {hasHopeDemo && (
+                    <div
+                      className="flex flex-wrap gap-1"
+                      role="tablist"
+                      aria-label="Conversation topics"
+                    >
+                      {DEMO_CONVERSATION_SCENARIOS.map((scenario) => {
+                        const active = scenario.id === activeScenario.id
+                        return (
+                          <button
+                            key={scenario.id}
+                            type="button"
+                            role="tab"
+                            aria-selected={active}
+                            onClick={() => setSelectedScenarioId(scenario.id)}
+                            className={cn(
+                              'rounded-full px-2.5 py-0.5 text-[11.5px] font-medium transition-colors',
+                              active
+                                ? 'bg-primary text-primary-foreground'
+                                : 'text-muted-foreground hover:bg-card hover:text-foreground',
+                            )}
+                          >
+                            {scenario.title}
+                          </button>
+                        )
+                      })}
+                    </div>
+                  )}
+                </div>
 
                 <div className="flex flex-wrap gap-2">
-                  {starterPrompts.map((question) => (
+                  {starterPrompts.map((question, idx) => (
                     <button
-                      key={question}
+                      key={`${activeLanguage}-${activeScenario.id}-${question}`}
                       type="button"
                       disabled={isSending}
                       onClick={() => void handleSend(question)}
+                      style={{
+                        animationDelay: `${Math.min(idx, 4) * 30}ms`,
+                      }}
                       className={cn(
-                        'max-w-full rounded-lg border border-border bg-card px-3.5 py-2 text-left text-xs font-medium text-foreground shadow-[0_1px_2px_rgba(28,36,32,0.06)] whitespace-normal leading-snug hover:border-primary hover:bg-primary-soft transition-colors disabled:opacity-50',
+                        'bb-chip-enter max-w-full rounded-full border border-border bg-card px-3.5 py-1.5 text-left text-[12.5px] font-medium text-foreground shadow-[0_1px_2px_rgba(20,30,24,0.05)] whitespace-normal leading-snug transition-colors duration-150 hover:border-primary/45 hover:bg-primary-soft disabled:opacity-50',
                         activeMeta.scriptClass,
                       )}
                     >
@@ -708,6 +772,7 @@ export function AssistantChat({
 
                   {hasHopeDemo && (
                     <button
+                      key={`${activeLanguage}-${activeScenario.id}-safe`}
                       type="button"
                       disabled={isSending}
                       onClick={() =>
@@ -715,8 +780,9 @@ export function AssistantChat({
                           activeScenario.safeBoundaryPrompt[activeLanguage],
                         )
                       }
+                      style={{ animationDelay: '120ms' }}
                       className={cn(
-                        'inline-flex max-w-full items-center gap-1.5 rounded-lg border border-warning-border bg-warning-bg px-3.5 py-2 text-left text-xs font-medium text-warning-text shadow-[0_1px_2px_rgba(28,36,32,0.05)] whitespace-normal leading-snug hover:bg-[#f6ead0] transition-colors disabled:opacity-50',
+                        'bb-chip-enter inline-flex max-w-full items-center gap-1.5 rounded-full border border-warning-border bg-warning-bg px-3.5 py-1.5 text-left text-[12.5px] font-medium text-warning-text shadow-[0_1px_2px_rgba(20,30,24,0.04)] whitespace-normal leading-snug transition-colors hover:bg-[#f9edd4] disabled:opacity-50',
                         activeMeta.scriptClass,
                       )}
                       title={uiCopy.safeTestLabel}
@@ -739,14 +805,16 @@ export function AssistantChat({
               return (
                 <div
                   key={msg.id}
-                  data-testid={isUser ? 'chat-message-user' : 'chat-message-assistant'}
+                  data-testid={
+                    isUser ? 'chat-message-user' : 'chat-message-assistant'
+                  }
                   className={cn(
-                    'flex flex-col gap-1.5',
-                    isUser ? 'items-end' : 'items-start',
+                    'flex flex-col gap-1',
+                    isUser ? 'items-end bb-chat-out' : 'items-start bb-chat-in',
                   )}
                 >
-                  <div className="flex items-center gap-1.5 px-1 text-[11px] font-semibold text-muted-foreground">
-                    {!isUser && <Bot className="h-3.5 w-3.5 text-primary" />}
+                  <div className="flex items-center gap-1.5 px-0.5 text-[11px] font-medium text-muted-foreground">
+                    {!isUser && <Bot className="h-3 w-3 text-primary" />}
                     <span>
                       {isUser
                         ? uiCopy.youLabel
@@ -757,45 +825,58 @@ export function AssistantChat({
                   <div
                     lang={msg.language}
                     className={cn(
-                      'max-w-[90%] sm:max-w-[82%] rounded-xl px-4 py-3.5 text-[14.5px] break-words [overflow-wrap:anywhere]',
+                      'max-w-[90%] sm:max-w-[80%] rounded-[16px] px-4 py-3 text-[13.5px] break-words [overflow-wrap:anywhere]',
                       msgMeta.scriptClass,
                       isUser
-                        ? 'bg-primary text-primary-foreground rounded-br-xs shadow-[0_1px_2px_rgba(27,77,62,0.22)]'
-                        : 'bg-card border border-border text-foreground rounded-bl-xs shadow-[0_1px_3px_rgba(28,36,32,0.08)]',
+                        ? 'bg-chat-user border border-chat-user-border text-chat-user-foreground rounded-tr-[4px] shadow-[0_1px_1px_rgba(20,30,24,0.06)]'
+                        : 'bg-card border border-border/85 text-foreground rounded-tl-[4px] shadow-[0_1px_2px_rgba(20,30,24,0.06)]',
                     )}
                   >
                     {renderFormattedMessage(msg.content)}
 
+                    {msg.createdAt && (
+                      <div
+                        className={cn(
+                          'mt-1.5 flex justify-end text-[10.5px] tabular-nums',
+                          isUser
+                            ? 'text-primary/70'
+                            : 'text-subtle-foreground',
+                        )}
+                      >
+                        {formatMessageTime(msg.createdAt)}
+                      </div>
+                    )}
+
                     {!isUser &&
                       (msg.sources?.length ||
                         msg.answeredFromKnowledge === false) && (
-                        <div className="mt-3 flex flex-wrap items-center gap-1.5 border-t border-border pt-2.5">
+                        <div className="mt-2.5 flex flex-wrap items-center gap-1.5 border-t border-border pt-2.5">
                           {msg.sources &&
                             msg.sources.map((src) => (
-                              <Badge
+                              <span
                                 key={src.id}
-                                variant={
+                                className={cn(
+                                  'inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-medium',
                                   src.sourceType === 'announcement'
-                                    ? 'teal'
-                                    : 'secondary'
-                                }
-                                className="text-[11px] font-medium"
+                                    ? 'border-sage-border bg-primary-soft text-primary'
+                                    : 'border-border bg-surface-subtle text-muted-foreground',
+                                )}
                               >
                                 {src.sourceType === 'announcement' ? (
-                                  <Megaphone className="h-3 w-3" />
+                                  <Megaphone className="h-3 w-3 shrink-0" />
                                 ) : (
-                                  <BookOpen className="h-3 w-3 text-primary" />
+                                  <BookOpen className="h-3 w-3 shrink-0 text-primary" />
                                 )}
                                 {src.sourceType === 'announcement'
                                   ? uiCopy.announcementLabel
                                   : uiCopy.sourceLabel}
                                 : {src.title}
-                              </Badge>
+                              </span>
                             ))}
                           {msg.answeredFromKnowledge === false && (
-                            <Badge variant="warning" className="text-[11px]">
+                            <span className="inline-flex items-center rounded-full border border-warning-border bg-warning-bg px-2.5 py-0.5 text-[11px] font-medium text-warning-text">
                               {uiCopy.unansweredNote}
-                            </Badge>
+                            </span>
                           )}
                         </div>
                       )}
@@ -804,50 +885,71 @@ export function AssistantChat({
               )
             })}
 
-            {/* 5. Dynamic Contextual Follow-Up Suggestions (from Gemini) */}
+            {/* 5. Contextual Follow-Up Chips */}
             {activeContextualFollowUps.length > 0 && (
               <div
-                className="pt-1 space-y-2"
+                className="space-y-1.5 pt-0.5"
                 aria-label="Contextual follow-up suggestions"
               >
                 <p
                   className={cn(
-                    'text-[11.5px] font-semibold text-foreground/80 px-0.5',
+                    'text-[11.5px] font-medium text-muted-foreground px-0.5',
                     activeMeta.scriptClass,
                   )}
                 >
-                  {uiCopy.followUpHeading}:
+                  {uiCopy.followUpHeading}
                 </p>
                 <div className="flex flex-wrap gap-2">
-                  {activeContextualFollowUps.map((followUp) => (
+                  {activeContextualFollowUps.map((chip, idx) => (
                     <button
-                      key={followUp}
+                      key={`${chip.language}-${chip.text}`}
                       type="button"
-                      onClick={() => void handleSend(followUp)}
+                      lang={chip.language}
+                      onClick={() =>
+                        void handleSend(
+                          chip.text,
+                          chip.isLanguageSwitch ? chip.language : undefined,
+                        )
+                      }
+                      style={{
+                        animationDelay: `${Math.min(idx, 3) * 35}ms`,
+                      }}
                       className={cn(
-                        'max-w-full rounded-lg border border-border bg-card px-3.5 py-2 text-left text-xs font-medium text-foreground shadow-[0_1px_2px_rgba(28,36,32,0.06)] whitespace-normal leading-snug hover:border-primary hover:bg-primary-soft transition-colors',
-                        activeMeta.scriptClass,
+                        'bb-chip-enter max-w-full rounded-full border border-border bg-card px-3.5 py-1.5 text-left text-[12.5px] font-medium text-foreground shadow-[0_1px_2px_rgba(20,30,24,0.05)] whitespace-normal leading-snug transition-colors duration-150 hover:border-primary/45 hover:bg-primary-soft',
+                        LANGUAGE_MAP[chip.language].scriptClass,
                       )}
                     >
-                      {followUp}
+                      {chip.text}
                     </button>
                   ))}
                 </div>
               </div>
             )}
 
-            {/* Loading Indicator */}
+            {/* Subtle Three-Dot Typing & Processing Indicator with Bhasha Thinking */}
             {isSending && (
-              <div
-                className="flex items-start"
-                role="status"
-                aria-live="polite"
-              >
-                <div className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-4 py-3 text-xs font-medium text-foreground shadow-[0_1px_3px_rgba(28,36,32,0.08)]">
-                  <Loader2 className="h-3.5 w-3.5 animate-spin text-primary" />
-                  <span className={activeMeta.scriptClass}>
-                    {uiCopy.thinking}
+              <div className="flex flex-col items-start gap-1" role="status" aria-live="polite">
+                <div className="flex items-center gap-1.5 px-0.5 text-[11px] font-medium text-muted-foreground">
+                  <Bot className="h-3 w-3 text-primary" />
+                  <span>
+                    {config.name} · {uiCopy.aiAssistantTag}
                   </span>
+                </div>
+                <div className="flex items-end gap-2">
+                  <BhashaMascot character="bhasha" mood="thinking" size={40} />
+                  <div className="bb-thinking-bubble inline-flex items-center gap-2.5 rounded-[16px] rounded-tl-[4px] border border-border/85 bg-card px-4 py-2.5 text-[12.5px] text-muted-foreground shadow-[0_1px_2px_rgba(20,30,24,0.06)]">
+                    <span
+                      className="inline-flex items-center gap-1 shrink-0"
+                      aria-hidden="true"
+                    >
+                      <span className="bb-typing-dot" />
+                      <span className="bb-typing-dot" />
+                      <span className="bb-typing-dot" />
+                    </span>
+                    <span className={activeMeta.scriptClass}>
+                      {uiCopy.thinking}
+                    </span>
+                  </div>
                 </div>
               </div>
             )}
@@ -857,13 +959,13 @@ export function AssistantChat({
               <Alert variant="destructive" role="alert">
                 <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
                 <div className="flex-1 space-y-2">
-                  <p className="text-xs font-semibold">{errorMessage}</p>
+                  <p className="text-[12.5px] font-medium">{errorMessage}</p>
                   {lastFailedQuestion && (
                     <Button
                       type="button"
                       variant="destructiveOutline"
                       size="sm"
-                      className="h-7 text-xs"
+                      className="h-7 text-[12px]"
                       onClick={() => void handleSend(lastFailedQuestion)}
                     >
                       Retry Question
@@ -874,14 +976,15 @@ export function AssistantChat({
             )}
 
             <div ref={bottomRef} />
+            </div>
           </div>
 
-          {/* Composer Footer */}
+          {/* Friendly WhatsApp/Google Pill Composer Dock */}
           <form
             onSubmit={handleFormSubmit}
-            className="border-t border-border bg-card p-3 sm:p-4"
+            className="border-t border-border bg-surface-subtle/80 p-3 sm:px-4 sm:py-3"
           >
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 rounded-full border border-input bg-card pl-4 pr-1.5 py-1.5 shadow-[0_1px_2px_rgba(20,30,24,0.05)] transition-all focus-within:border-primary focus-within:ring-[3px] focus-within:ring-primary/14">
               <input
                 type="text"
                 lang={activeLanguage}
@@ -892,19 +995,19 @@ export function AssistantChat({
                 maxLength={1500}
                 disabled={isSending}
                 className={cn(
-                  'h-11 flex-1 rounded-md border border-input bg-surface-subtle px-3.5 text-[14.5px] text-foreground placeholder:text-muted-foreground/80 focus:border-primary focus:bg-card focus:outline-none focus:ring-2 focus:ring-primary/15 disabled:opacity-60',
+                  'h-8 flex-1 bg-transparent text-[13.5px] text-foreground placeholder:text-subtle-foreground focus:outline-none disabled:opacity-60',
                   activeMeta.scriptClass,
                 )}
               />
-              <Button
+              <button
                 type="submit"
-                size="default"
                 disabled={!inputText.trim() || isSending}
-                className="h-11 px-4 shrink-0"
+                aria-label={uiCopy.send}
+                className="inline-flex h-8 w-8 sm:w-auto sm:px-3.5 items-center justify-center gap-1.5 rounded-full bg-primary text-[12.5px] font-medium text-primary-foreground shadow-[0_1px_2px_rgba(20,83,60,0.22)] transition-all hover:bg-primary-hover disabled:pointer-events-none disabled:opacity-40 shrink-0"
               >
-                <Send className="h-4 w-4" />
                 <span className="hidden sm:inline">{uiCopy.send}</span>
-              </Button>
+                <Send className="h-3.5 w-3.5" />
+              </button>
             </div>
           </form>
         </>

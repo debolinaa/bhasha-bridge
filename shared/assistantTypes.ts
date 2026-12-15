@@ -110,4 +110,9 @@ export interface ChatResponsePayload {
   answeredFromKnowledge: boolean
   model: string
   provider: string
+  retrievalMeta?: {
+    retrievedChunks: number
+    totalIndexedChunks: number
+    strategy: string
+  }
 }

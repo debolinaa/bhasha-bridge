@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import type { KnowledgeEntry } from '@shared/assistantTypes'
 import { AlertTriangle, Check, RefreshCw, Sparkles } from 'lucide-react'
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { isDemoEntryId } from '@/lib/demo/hopeFoundation'
 
@@ -14,9 +13,8 @@ interface DemoControlBannerProps {
 }
 
 /**
- * Safe loader/resetter for the fictional Hope Foundation (Kolkata) demo.
- * Prevents duplicate demo entries and requires explicit user confirmation
- * before replacing user-created entries.
+ * Quiet, editorial control strip for loading or resetting the fictional
+ * Hope Foundation (Kolkata) demo without overwriting custom user entries.
  */
 export function DemoControlBanner({
   entries,
@@ -43,8 +41,8 @@ export function DemoControlBanner({
     onLoadDemo('replace')
     triggerFeedback(
       demoLoaded
-        ? 'Hope Foundation demo data reset cleanly.'
-        : 'Hope Foundation (Kolkata) demo loaded — 5 published programmes & 1 draft.',
+        ? 'Demo dataset reset.'
+        : 'Hope Foundation demo loaded (5 programmes, 1 draft).',
     )
   }
 
@@ -53,35 +51,32 @@ export function DemoControlBanner({
     setConfirming(false)
     triggerFeedback(
       mode === 'merge'
-        ? 'Hope Foundation demo entries added alongside your existing entries.'
-        : 'Workspace reset to the Hope Foundation (Kolkata) demo.',
+        ? 'Demo entries added alongside your custom entries.'
+        : 'Workspace reset to the Hope Foundation demo.',
     )
   }
 
   return (
-    <div className="rounded-lg border border-border bg-card px-4 py-3.5 space-y-3 shadow-[0_1px_3px_rgba(28,36,32,0.07),0_1px_2px_rgba(28,36,32,0.04)]">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="min-w-0 space-y-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <Badge variant="teal" className="text-[11px]">
-              Fictional Demo Data
-            </Badge>
-            <span className="text-sm font-semibold text-foreground">
-              Hope Foundation · Kolkata, West Bengal
-            </span>
-          </div>
-          {!compact && (
-            <p className="text-xs text-muted-foreground leading-relaxed">
-              {demoLoaded
-                ? '5 interconnected published programmes (Education, Healthcare, Women’s Skills, Emergency Relief, General Info) plus 1 internal Draft are active.'
-                : 'Load a complete fictional Kolkata NGO dataset with 5 published programmes, FAQs, and 1 unpublished draft to explore both announcements and multilingual chat.'}
-            </p>
-          )}
+    <div className="rounded-[10px] border border-sage-border bg-primary-soft/80 px-3.5 py-2.5 space-y-2.5">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-wrap items-center gap-2 min-w-0 text-[12.5px]">
+          <span className="inline-flex items-center gap-1.5 font-medium text-primary shrink-0">
+            <span className="h-1.5 w-1.5 rounded-full bg-primary" />
+            Demo Workspace
+          </span>
+          <span className="text-subtle-foreground hidden sm:inline">·</span>
+          <span className="text-muted-foreground truncate">
+            {compact
+              ? 'Hope Foundation (Kolkata) — fictional sample data'
+              : demoLoaded
+                ? 'Hope Foundation (Kolkata) — 5 published programmes, 86 FAQs, and 1 internal draft active.'
+                : 'Load fictional Hope Foundation (Kolkata) data to explore announcements and multilingual chat.'}
+          </span>
         </div>
 
         <div className="flex flex-wrap items-center gap-2 shrink-0">
           {feedback && (
-            <span className="inline-flex items-center gap-1 text-xs font-medium text-success">
+            <span className="inline-flex items-center gap-1 text-[12px] font-medium text-success">
               <Check className="h-3.5 w-3.5" />
               {feedback}
             </span>
@@ -90,17 +85,18 @@ export function DemoControlBanner({
             type="button"
             variant={demoLoaded ? 'outline' : 'default'}
             size="sm"
+            className="h-7 px-2.5 text-[12px]"
             onClick={handlePrimaryClick}
           >
             {demoLoaded ? (
               <>
-                <RefreshCw className="h-3.5 w-3.5" />
-                Reset Demo Data
+                <RefreshCw className="h-3 w-3" />
+                Reset Demo
               </>
             ) : (
               <>
-                <Sparkles className="h-3.5 w-3.5" />
-                Load Hope Foundation Demo
+                <Sparkles className="h-3 w-3" />
+                Load Demo
               </>
             )}
           </Button>
@@ -110,43 +106,43 @@ export function DemoControlBanner({
       {confirming && (
         <div
           role="alert"
-          className="rounded-md border border-warning-border bg-warning-bg p-3.5 space-y-2.5 text-xs text-warning-text"
+          className="rounded-[6px] border border-warning-border bg-warning-bg px-3 py-2.5 space-y-2 text-[12.5px] text-warning-text"
         >
           <div className="flex items-start gap-2">
-            <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
+            <AlertTriangle className="h-3.5 w-3.5 shrink-0 mt-0.5" />
             <p className="leading-relaxed">
               You have{' '}
               <strong>
                 {customEntriesCount} custom{' '}
                 {customEntriesCount === 1 ? 'entry' : 'entries'}
               </strong>{' '}
-              in your Knowledge Base. Choose whether to keep your custom entries
-              or replace everything with the Hope Foundation demo.
+              in your Knowledge Base. Keep your custom entries or replace
+              everything with the Hope Foundation demo?
             </p>
           </div>
-          <div className="flex flex-wrap gap-2 pl-6">
+          <div className="flex flex-wrap gap-2 pl-5">
             <Button
               type="button"
               size="sm"
-              className="h-8 text-xs"
+              className="h-7 text-[12px]"
               onClick={() => handleConfirmMode('merge')}
             >
-              Keep My Entries &amp; Add Demo
+              Keep Mine &amp; Add Demo
             </Button>
             <Button
               type="button"
               variant="destructiveOutline"
               size="sm"
-              className="h-8 text-xs"
+              className="h-7 text-[12px]"
               onClick={() => handleConfirmMode('replace')}
             >
-              Replace All with Demo
+              Replace All
             </Button>
             <Button
               type="button"
               variant="ghost"
               size="sm"
-              className="h-8 text-xs"
+              className="h-7 text-[12px]"
               onClick={() => setConfirming(false)}
             >
               Cancel

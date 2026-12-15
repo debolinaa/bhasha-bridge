@@ -2,17 +2,20 @@ import { useEffect, useState } from 'react'
 import {
   BookOpen,
   Bot,
+  ChevronRight,
   Clock,
-  FilePlus2,
+  ExternalLink,
   Home,
   Languages,
   Megaphone,
   Menu,
   MessageSquareText,
+  PenSquare,
   Settings,
   X,
 } from 'lucide-react'
 import { BrandLogo } from '@/components/BrandLogo'
+import { LivingDoodleLayer } from '@/components/LivingDoodleLayer'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import type { AppPage } from '@/types/announcement'
@@ -20,10 +23,12 @@ import type { AppPage } from '@/types/announcement'
 interface AppShellProps {
   activePage: AppPage
   onNavigate: (page: AppPage) => void
+  onOpenPublicView: () => void
   hasActiveResult: boolean
   historyCount: number
   publishedUpdatesCount: number
   publishedKnowledgeCount: number
+  assistantEnabled: boolean
   organisationName?: string
   children: React.ReactNode
 }
@@ -32,7 +37,7 @@ interface NavItem {
   id: AppPage
   label: string
   icon: typeof Home
-  badge?: number
+  count?: number
 }
 
 interface NavGroup {
@@ -40,13 +45,42 @@ interface NavGroup {
   items: NavItem[]
 }
 
+const PAGE_BREADCRUMBS: Record<AppPage, { section?: string; title: string }> = {
+  dashboard: { title: 'Dashboard' },
+  updates: { section: 'Communication Studio', title: 'Community Updates' },
+  compose: { section: 'Communication Studio', title: 'New Announcement' },
+  results: { section: 'Communication Studio', title: 'Review & Share' },
+  history: { section: 'Communication Studio', title: 'History' },
+  assistant: { section: 'WhatsApp Chatbot Assistant', title: 'Assistant Setup' },
+  knowledge: { section: 'WhatsApp Chatbot Assistant', title: 'Knowledge Base' },
+  'chat-preview': {
+    section: 'WhatsApp Chatbot Assistant',
+    title: 'WhatsApp Chatbot Preview',
+  },
+  settings: { section: 'Workspace', title: 'Settings' },
+}
+
+const PAGE_CANVAS_PATTERN: Record<AppPage, string> = {
+  dashboard: 'portal-canvas',
+  updates: 'portal-canvas-studio',
+  compose: 'portal-canvas-studio',
+  results: 'portal-canvas-studio',
+  history: 'portal-canvas-studio',
+  assistant: 'portal-canvas-knowledge',
+  knowledge: 'portal-canvas-knowledge',
+  'chat-preview': 'portal-canvas',
+  settings: 'portal-canvas',
+}
+
 export function AppShell({
   activePage,
   onNavigate,
+  onOpenPublicView,
   hasActiveResult,
   historyCount,
   publishedUpdatesCount,
   publishedKnowledgeCount,
+  assistantEnabled,
   organisationName,
   children,
 }: AppShellProps) {
@@ -67,55 +101,57 @@ export function AppShell({
       items: [{ id: 'dashboard', label: 'Dashboard', icon: Home }],
     },
     {
-      heading: 'Communication Studio',
+      heading: 'Communication',
       items: [
         {
           id: 'updates',
           label: 'Community Updates',
           icon: Megaphone,
-          badge: publishedUpdatesCount > 0 ? publishedUpdatesCount : undefined,
+          count: publishedUpdatesCount > 0 ? publishedUpdatesCount : undefined,
         },
-        { id: 'compose', label: 'Create Announcement', icon: FilePlus2 },
+        { id: 'compose', label: 'New Announcement', icon: PenSquare },
         ...(hasActiveResult
           ? [
               {
                 id: 'results' as AppPage,
-                label: 'Translation Results',
+                label: 'Review & Share',
                 icon: Languages,
               },
             ]
           : []),
         {
           id: 'history',
-          label: 'Announcement History',
+          label: 'History',
           icon: Clock,
-          badge: historyCount > 0 ? historyCount : undefined,
+          count: historyCount > 0 ? historyCount : undefined,
         },
       ],
     },
     {
-      heading: 'Community Assistant',
+      heading: 'WhatsApp Chatbot',
       items: [
-        { id: 'assistant', label: 'Assistant & Setup', icon: Bot },
+        { id: 'assistant', label: 'Setup & Channels', icon: Bot },
         {
           id: 'knowledge',
           label: 'Knowledge Base',
           icon: BookOpen,
-          badge:
+          count:
             publishedKnowledgeCount > 0 ? publishedKnowledgeCount : undefined,
         },
         {
           id: 'chat-preview',
-          label: 'Chatbot Preview',
+          label: 'WhatsApp Chatbot Preview',
           icon: MessageSquareText,
         },
       ],
     },
     {
-      heading: 'Administration',
-      items: [{ id: 'settings', label: 'Organisation Settings', icon: Settings }],
+      heading: 'Workspace',
+      items: [{ id: 'settings', label: 'Settings', icon: Settings }],
     },
   ]
+
+  const breadcrumb = PAGE_BREADCRUMBS[activePage]
 
   const handleNavClick = (page: AppPage) => {
     onNavigate(page)
@@ -124,44 +160,50 @@ export function AppShell({
 
   const sidebarContent = (
     <div className="flex h-full flex-col">
-      <div className="flex items-center justify-between px-5 py-5 border-b border-sidebar-border">
+      {/* Workspace Brand Header — height-aligned with main topbar */}
+      <div className="flex h-[52px] shrink-0 items-center justify-between border-b border-sidebar-border px-4">
         <button
           type="button"
           onClick={() => handleNavClick('dashboard')}
-          className="text-left focus-visible:rounded-md"
+          className="min-w-0 text-left focus-visible:rounded-[6px]"
           aria-label="Go to BhashaBridge Dashboard"
         >
-          <BrandLogo />
+          <BrandLogo subtitle={organisationName?.trim() || 'Nonprofit Workspace'} />
         </button>
         <button
           type="button"
           onClick={() => setMobileMenuOpen(false)}
-          className="lg:hidden rounded-md p-2 text-muted-foreground hover:bg-black/5 hover:text-foreground"
+          className="lg:hidden rounded-[6px] p-1.5 text-muted-foreground hover:bg-black/5 hover:text-foreground"
           aria-label="Close navigation menu"
         >
-          <X className="h-5 w-5" />
+          <X className="h-4 w-4" />
         </button>
       </div>
 
-      {organisationName?.trim() && (
-        <div className="mx-4 mt-4 rounded-md border border-sidebar-border bg-card px-3 py-2 shadow-[0_1px_2px_rgba(28,36,32,0.04)]">
-          <div className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
-            Organisation
-          </div>
-          <div className="truncate text-sm font-semibold text-foreground mt-0.5">
-            {organisationName}
-          </div>
-        </div>
-      )}
+      {/* Google Workspace-inspired Quick Action */}
+      <div className="px-3 pt-3 pb-1">
+        <button
+          type="button"
+          onClick={() => handleNavClick('compose')}
+          className={cn(
+            'flex w-full items-center gap-2.5 rounded-[12px] border border-border bg-card px-3 py-2 text-[13px] font-medium text-foreground shadow-[0_1px_2px_rgba(20,30,24,0.06)] transition-colors duration-150 hover:bg-neutral-50 hover:border-sage-200',
+            activePage === 'compose' && 'border-sage-200 bg-sage-100 text-primary',
+          )}
+        >
+          <PenSquare className="h-3.5 w-3.5 text-primary shrink-0" />
+          <span>New announcement</span>
+        </button>
+      </div>
 
+      {/* Navigation Groups */}
       <nav
         aria-label="Main navigation"
-        className="flex-1 overflow-y-auto space-y-5 px-3 py-4"
+        className="flex-1 overflow-y-auto space-y-4 px-2.5 py-3"
       >
         {navGroups.map((group, groupIndex) => (
-          <div key={group.heading ?? `group-${groupIndex}`} className="space-y-1">
+          <div key={group.heading ?? `group-${groupIndex}`} className="space-y-0.5">
             {group.heading && (
-              <div className="px-3 pb-1 text-[11px] font-bold uppercase tracking-wider text-muted-foreground/90">
+              <div className="px-2 pb-1 text-[11px] font-medium tracking-[0.03em] text-subtle-foreground">
                 {group.heading}
               </div>
             )}
@@ -175,31 +217,31 @@ export function AppShell({
                   onClick={() => handleNavClick(item.id)}
                   aria-current={isActive ? 'page' : undefined}
                   className={cn(
-                    'flex w-full items-center justify-between rounded-md px-3 py-2.5 text-sm font-medium transition-colors',
+                    'flex w-full items-center justify-between rounded-full px-3 py-1.5 text-[13px] transition-colors duration-150',
                     isActive
-                      ? 'bg-primary text-primary-foreground shadow-2xs'
-                      : 'text-foreground/85 hover:bg-[#e7e2d6] hover:text-foreground',
+                      ? 'bg-sage-100 font-semibold text-primary ring-1 ring-sage-200/90 shadow-[0_1px_2px_rgba(20,83,60,0.06)]'
+                      : 'font-medium text-muted-foreground hover:bg-neutral-400/55 hover:text-foreground',
                   )}
                 >
-                  <span className="flex items-center gap-3 min-w-0">
+                  <span className="flex items-center gap-2.5 min-w-0">
                     <Icon
                       className={cn(
-                        'h-[18px] w-[18px] shrink-0',
-                        isActive ? 'text-primary-foreground' : 'text-primary',
+                        'h-[15px] w-[15px] shrink-0',
+                        isActive ? 'text-primary' : 'text-subtle-foreground',
                       )}
                     />
                     <span className="truncate">{item.label}</span>
                   </span>
-                  {item.badge !== undefined && (
+                  {item.count !== undefined && (
                     <span
                       className={cn(
-                        'inline-flex min-w-[22px] items-center justify-center rounded-md px-1.5 py-0.5 text-xs font-semibold shrink-0',
+                        'ml-2 text-[11.5px] tabular-nums shrink-0',
                         isActive
-                          ? 'bg-white/20 text-white'
-                          : 'bg-card text-muted-foreground border border-border',
+                          ? 'font-semibold text-primary'
+                          : 'text-subtle-foreground',
                       )}
                     >
-                      {item.badge}
+                      {item.count}
                     </span>
                   )}
                 </button>
@@ -209,18 +251,34 @@ export function AppShell({
         ))}
       </nav>
 
-      <div className="border-t border-sidebar-border px-4 py-4">
-        <div className="rounded-md bg-card border border-sidebar-border p-3 shadow-[0_1px_2px_rgba(28,36,32,0.04)]">
-          <p className="text-xs font-semibold text-foreground">
-            Supported Languages
-          </p>
-          <p className="mt-1 text-xs text-muted-foreground leading-relaxed">
-            English · <span className="script-hi">हिन्दी</span> ·{' '}
+      {/* Quiet Workspace Footer */}
+      <div className="border-t border-sidebar-border p-3 space-y-2">
+        <button
+          type="button"
+          onClick={() => {
+            setMobileMenuOpen(false)
+            onOpenPublicView()
+          }}
+          className="flex w-full items-center justify-between rounded-full px-3 py-1.5 text-[12.5px] font-medium text-foreground transition-colors duration-150 hover:bg-neutral-400/55"
+        >
+          <span className="flex items-center gap-2 min-w-0">
+            <span
+              className={cn(
+                'h-2 w-2 rounded-full shrink-0',
+                assistantEnabled ? 'bg-success' : 'bg-subtle-foreground',
+              )}
+            />
+            <span className="truncate">Public WhatsApp Chatbot</span>
+          </span>
+          <ExternalLink className="h-3.5 w-3.5 text-subtle-foreground shrink-0" />
+        </button>
+
+        <div className="flex items-center justify-between px-2.5 text-[11px] text-subtle-foreground">
+          <span>Languages</span>
+          <span>
+            EN · <span className="script-hi">हिन्दी</span> ·{' '}
             <span className="script-bn">বাংলা</span>
-          </p>
-          <p className="mt-2 text-[11.5px] text-muted-foreground leading-snug">
-            Announcements &amp; grounded community AI assistant.
-          </p>
+          </span>
         </div>
       </div>
     </div>
@@ -230,13 +288,13 @@ export function AppShell({
     <div className="min-h-screen bg-background text-foreground flex">
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-primary-foreground"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-[6px] focus:bg-primary focus:px-3.5 py-2 text-[13px] font-medium text-primary-foreground"
       >
         Skip to main content
       </a>
 
-      {/* Desktop Sidebar */}
-      <aside className="hidden lg:flex lg:w-[264px] lg:shrink-0 lg:flex-col border-r border-sidebar-border bg-sidebar sticky top-0 h-screen">
+      {/* Desktop Left Rail */}
+      <aside className="hidden lg:flex lg:w-[244px] lg:shrink-0 lg:flex-col border-r border-sidebar-border bg-sidebar sticky top-0 h-screen">
         {sidebarContent}
       </aside>
 
@@ -249,47 +307,96 @@ export function AppShell({
           aria-label="Navigation menu"
         >
           <div
-            className="fixed inset-0 bg-foreground/35 backdrop-blur-[1px]"
+            className="fixed inset-0 bg-foreground/25"
             onClick={() => setMobileMenuOpen(false)}
           />
-          <aside className="fixed inset-y-0 left-0 z-50 w-[276px] max-w-[85vw] border-r border-sidebar-border bg-sidebar shadow-xl">
+          <aside className="fixed inset-y-0 left-0 z-50 w-[264px] max-w-[85vw] border-r border-sidebar-border bg-sidebar shadow-lg">
             {sidebarContent}
           </aside>
         </div>
       )}
 
-      {/* Main Column */}
-      <div className="flex min-w-0 flex-1 flex-col">
-        {/* Mobile Top Header */}
-        <header className="sticky top-0 z-30 flex items-center justify-between border-b border-border bg-card px-4 py-3 shadow-[0_1px_2px_rgba(28,36,32,0.05)] lg:hidden">
-          <div className="flex items-center gap-2.5">
+      {/* Main Workspace Column */}
+      <div
+        className={cn(
+          'relative flex min-w-0 flex-1 flex-col',
+          PAGE_CANVAS_PATTERN[activePage],
+        )}
+      >
+        {/* Sparse Living Doodle Accents (behind cards and content) */}
+        <LivingDoodleLayer variant="portal" />
+
+        {/* Unified 52px Top Utility Bar */}
+        <header className="sticky top-0 z-30 flex h-[52px] items-center justify-between gap-3 border-b border-border bg-background/92 px-4 sm:px-6 lg:px-8 backdrop-blur-[4px]">
+          <div className="flex items-center gap-2.5 min-w-0">
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
-              className="inline-flex h-10 w-10 items-center justify-center rounded-md border border-border bg-background text-foreground hover:bg-muted"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-[6px] border border-border bg-card text-foreground hover:bg-surface-subtle lg:hidden"
               aria-label="Open navigation menu"
             >
-              <Menu className="h-5 w-5" />
+              <Menu className="h-4 w-4" />
             </button>
-            <BrandLogo />
+
+            <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 min-w-0 text-[13px]">
+              {breadcrumb.section && (
+                <>
+                  <span className="hidden sm:inline text-subtle-foreground truncate">
+                    {breadcrumb.section}
+                  </span>
+                  <ChevronRight className="hidden sm:inline h-3.5 w-3.5 text-subtle-foreground/70 shrink-0" />
+                </>
+              )}
+              <span className="font-medium text-foreground truncate">
+                {breadcrumb.title}
+              </span>
+            </nav>
           </div>
-          {activePage !== 'compose' && (
+
+          <div className="flex items-center gap-2 shrink-0">
+            <span className="hidden md:inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-2.5 py-1 text-[11.5px] font-medium text-muted-foreground">
+              <span
+                className={cn(
+                  'h-1.5 w-1.5 rounded-full',
+                  assistantEnabled ? 'bg-success' : 'bg-subtle-foreground',
+                )}
+              />
+              {assistantEnabled ? 'Assistant Active' : 'Assistant Paused'}
+            </span>
+
             <Button
+              variant="outline"
               size="sm"
-              onClick={() => handleNavClick('compose')}
-              aria-label="Create New Announcement"
+              onClick={onOpenPublicView}
+              className="hidden sm:inline-flex"
             >
-              <FilePlus2 className="h-4 w-4" />
-              <span className="hidden sm:inline">New</span>
+              <span>Public /chat</span>
+              <ExternalLink className="h-3.5 w-3.5 text-muted-foreground" />
             </Button>
-          )}
+
+            {activePage !== 'compose' && (
+              <Button
+                size="sm"
+                onClick={() => handleNavClick('compose')}
+                aria-label="Create New Announcement"
+              >
+                <PenSquare className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">New Announcement</span>
+              </Button>
+            )}
+          </div>
         </header>
 
         <main
           id="main-content"
-          className="flex-1 px-4 py-6 sm:px-6 lg:px-10 lg:py-8"
+          className="relative z-10 flex-1 px-4 py-6 sm:px-6 lg:px-10 lg:py-8"
         >
-          <div className="mx-auto w-full max-w-5xl">{children}</div>
+          <div
+            key={activePage}
+            className="mx-auto w-full max-w-[1040px] bb-page-enter"
+          >
+            {children}
+          </div>
         </main>
       </div>
     </div>

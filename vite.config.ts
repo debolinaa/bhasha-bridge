@@ -77,6 +77,8 @@ function localApiPlugin(env: Record<string, string>): Plugin {
         model: env.GEMINI_MODEL || process.env.GEMINI_MODEL,
         useMock:
           env.BHASHABRIDGE_USE_MOCK || process.env.BHASHABRIDGE_USE_MOCK,
+        useEmbeddings:
+          env.GEMINI_USE_EMBEDDINGS || process.env.GEMINI_USE_EMBEDDINGS,
       })
 
       server.middlewares.use('/api/translate', (req, res, next) => {

@@ -3,32 +3,28 @@ import {
   ArrowRight,
   BookOpen,
   Bot,
-  Clock,
+  ChevronRight,
   ExternalLink,
-  FilePlus2,
-  FileText,
-  Globe2,
-  Languages,
-  MapPin,
+  Megaphone,
   MessageSquareText,
+  PenSquare,
+  Settings2,
 } from 'lucide-react'
+import { BhashaMascot } from '@/components/BhashaMascot'
+import { ChitthiDashboardGreeting } from '@/components/ChitthiDashboardGreeting'
 import {
   DemoControlBanner,
   type DemoLoadMode,
 } from '@/components/DemoControlBanner'
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card'
 import { LANGUAGE_MAP, SUPPORTED_LANGUAGES } from '@/lib/constants'
 import { HOPE_FOUNDATION_META, isDemoEntryId } from '@/lib/demo/hopeFoundation'
 import { formatShortDate } from '@/lib/share'
-import { isAnnouncementActiveForChatbot } from '@/lib/updates'
+import {
+  getAnnouncementStatusMeta,
+  isAnnouncementActiveForChatbot,
+} from '@/lib/updates'
+import { cn } from '@/lib/utils'
 import type { Announcement, AppPage } from '@/types/announcement'
 
 interface DashboardPageProps {
@@ -42,6 +38,13 @@ interface DashboardPageProps {
   onLoadHopeDemo: (mode: DemoLoadMode) => void
 }
 
+function getStatusDotColor(status: Announcement['status'], isLive: boolean) {
+  if (isLive) return 'bg-success'
+  if (status === 'scheduled') return 'bg-teal'
+  if (status === 'draft') return 'bg-warning-text'
+  return 'bg-subtle-foreground'
+}
+
 export function DashboardPage({
   announcements,
   organisationName,
@@ -52,7 +55,7 @@ export function DashboardPage({
   onOpenPublicView,
   onLoadHopeDemo,
 }: DashboardPageProps) {
-  const recentAnnouncements = announcements.slice(0, 4)
+  const recentAnnouncements = announcements.slice(0, 6)
   const liveUpdatesCount = announcements.filter((a) =>
     isAnnouncementActiveForChatbot(a),
   ).length
@@ -63,330 +66,344 @@ export function DashboardPage({
   const hasHopeDemo = knowledgeEntries.some((e) => isDemoEntryId(e.id))
 
   const displayOrg =
-    organisationName.trim() || assistantConfig.organisationName.trim()
+    organisationName.trim() ||
+    assistantConfig.organisationName.trim() ||
+    'BhashaBridge Workspace'
+
+  const metrics = [
+    {
+      label: 'Live in WhatsApp Chatbot',
+      value: liveUpdatesCount,
+      sub: 'Active broadcasts',
+      onClick: () => onNavigate('updates'),
+    },
+    {
+      label: 'Total Announcements',
+      value: announcements.length,
+      sub: 'Drafts & published',
+      onClick: () => onNavigate('history'),
+    },
+    {
+      label: 'Published Knowledge',
+      value: publishedEntries.length,
+      sub: 'Approved programmes',
+      onClick: () => onNavigate('knowledge'),
+    },
+    {
+      label: 'Internal Drafts',
+      value: draftCount,
+      sub: 'Hidden from visitors',
+      onClick: () => onNavigate('knowledge'),
+    },
+  ]
 
   return (
-    <div className="space-y-7">
-      {/* Organisation Hero Banner */}
-      <section className="rounded-lg border border-border bg-card p-6 sm:p-8 shadow-[0_1px_3px_rgba(28,36,32,0.07),0_1px_2px_rgba(28,36,32,0.04)]">
-        <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
-          <div className="max-w-2xl space-y-2.5">
-            <div className="flex flex-wrap items-center gap-2">
-              <Badge variant="default">
-                Multilingual Nonprofit Communication Platform
-              </Badge>
-              {hasHopeDemo && (
-                <Badge variant="teal" className="text-[11px]">
-                  <MapPin className="h-3 w-3" />
-                  {HOPE_FOUNDATION_META.location} · Fictional Demo
-                </Badge>
-              )}
-            </div>
-            <h1 className="text-2xl font-bold tracking-[-0.02em] text-foreground sm:text-[28px] leading-tight">
-              {displayOrg ? displayOrg : 'Welcome to BhashaBridge'}
-            </h1>
-            <p className="text-[15px] text-muted-foreground leading-relaxed">
-              {hasHopeDemo
-                ? HOPE_FOUNDATION_META.mission
-                : 'Help your organisation communicate clearly with communities — create reliable multilingual announcements, broadcast them into your Community Chatbot, and run a grounded AI assistant in English, Hindi, and Bengali.'}
-            </p>
+    <div className="space-y-6 pb-12">
+      {/* Bold Display Workspace Header (clean — Chitthi greets via walk-by below) */}
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div className="space-y-1.5 min-w-0">
+          <div className="flex flex-wrap items-center gap-2 text-[12px] font-medium text-muted-foreground">
+            <span>Workspace Overview</span>
+            {hasHopeDemo && (
+              <>
+                <span className="text-subtle-foreground">·</span>
+                <span>{HOPE_FOUNDATION_META.location}</span>
+              </>
+            )}
           </div>
-
-          <div className="flex flex-col gap-2.5 sm:flex-row lg:flex-col shrink-0">
-            <Button
-              size="lg"
-              onClick={() => onNavigate('compose')}
-              className="w-full sm:w-auto"
-            >
-              <FilePlus2 className="h-5 w-5" />
-              Create Announcement
-            </Button>
-            <Button
-              variant="outline"
-              size="default"
-              onClick={() => onNavigate('chat-preview')}
-              className="w-full sm:w-auto"
-            >
-              <MessageSquareText className="h-4 w-4 text-primary" />
-              Preview AI Assistant
-            </Button>
-          </div>
+          <h1 className="type-hero text-[32px] sm:text-[38px] text-foreground truncate">
+            {displayOrg}
+          </h1>
+          <p className="text-[13.5px] text-muted-foreground max-w-2xl leading-relaxed">
+            {hasHopeDemo
+              ? HOPE_FOUNDATION_META.mission
+              : 'Prepare clear multilingual announcements, broadcast them into your WhatsApp Chatbot, and manage verified programme answers.'}
+          </p>
         </div>
-      </section>
 
-      {/* Safe Demo Organisation Banner */}
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <Button
+            variant="outline"
+            size="default"
+            onClick={() => onNavigate('chat-preview')}
+          >
+            <MessageSquareText className="h-3.5 w-3.5 text-primary" />
+            Preview Assistant
+          </Button>
+          <Button size="default" onClick={() => onNavigate('compose')}>
+            <PenSquare className="h-3.5 w-3.5" />
+            New Announcement
+          </Button>
+        </div>
+      </div>
+
+      {/* Quiet Demo Workspace Strip */}
       <DemoControlBanner
         entries={knowledgeEntries}
         onLoadDemo={onLoadHopeDemo}
       />
 
-      {/* Two Core Product Capabilities */}
+      {/* Unified 4-Column Metrics Bar */}
       <section
-        aria-label="Core platform modules"
-        className="grid gap-5 md:grid-cols-2"
+        aria-label="Workspace summary"
+        data-chitti-anchor="metrics-card"
+        className="grid grid-cols-2 md:grid-cols-4 rounded-[14px] border border-border bg-card divide-y md:divide-y-0 md:divide-x divide-border shadow-[0_1px_3px_rgba(28,36,30,0.06)] overflow-hidden"
       >
-        {/* Communication Studio */}
-        <Card className="flex flex-col justify-between">
-          <CardHeader className="pb-3">
-            <div className="flex items-center justify-between gap-2">
-              <Badge variant="default">Communication Studio</Badge>
-              <div className="flex h-9 w-9 items-center justify-center rounded-md bg-primary-soft text-primary">
-                <FileText className="h-4 w-4" />
-              </div>
-            </div>
-            <CardTitle className="pt-2 text-lg">
-              Multilingual Announcements
-            </CardTitle>
-            <CardDescription>
-              Draft once in plain language, generate clear English, Hindi, and
-              Bengali versions with automatic factual verification, and share
-              directly into your Community Chatbot.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="grid grid-cols-2 gap-2.5">
-              <div className="rounded-md border border-border bg-surface-subtle px-3.5 py-2.5">
-                <div className="text-[11px] font-medium text-muted-foreground">
-                  Live in Assistant
-                </div>
-                <div className="mt-0.5 text-xl font-bold text-primary tabular-nums">
-                  {liveUpdatesCount}
-                </div>
-              </div>
-              <div className="rounded-md border border-border bg-surface-subtle px-3.5 py-2.5">
-                <div className="text-[11px] font-medium text-muted-foreground">
-                  Total Notices
-                </div>
-                <div className="mt-0.5 text-xl font-bold text-foreground tabular-nums">
-                  {announcements.length}
-                </div>
-              </div>
-            </div>
-
-            <div className="flex flex-wrap gap-2">
-              <Button size="sm" onClick={() => onNavigate('updates')}>
-                Community Updates
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => onNavigate('compose')}
-              >
-                <FilePlus2 className="h-4 w-4" />
-                New Notice
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Community Assistant */}
-        <Card className="flex flex-col justify-between border-t-2 border-t-primary">
-          <CardHeader className="pb-3">
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <Badge variant="teal">Community Assistant</Badge>
-                <Badge
-                  variant={assistantConfig.enabled ? 'success' : 'secondary'}
-                >
-                  {assistantConfig.enabled ? 'Active' : 'Paused'}
-                </Badge>
-              </div>
-              <div className="flex h-9 w-9 items-center justify-center rounded-md bg-primary text-primary-foreground">
-                <Bot className="h-4 w-4" />
-              </div>
-            </div>
-            <CardTitle className="pt-2 text-lg">
-              {assistantConfig.name}
-            </CardTitle>
-            <CardDescription>
-              Interactive multilingual Q&amp;A grounded strictly in your
-              published programme knowledge base — never invents missing fees or
-              rules.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="grid grid-cols-2 gap-2.5">
-              <div className="rounded-md border border-border bg-surface-subtle px-3.5 py-2.5">
-                <div className="text-[11px] font-medium text-muted-foreground">
-                  Published Knowledge
-                </div>
-                <div className="mt-0.5 text-xl font-bold text-primary tabular-nums">
-                  {publishedEntries.length}
-                </div>
-              </div>
-              <div className="rounded-md border border-border bg-surface-subtle px-3.5 py-2.5">
-                <div className="text-[11px] font-medium text-muted-foreground">
-                  Internal Drafts
-                </div>
-                <div className="mt-0.5 text-xl font-bold text-foreground tabular-nums">
-                  {draftCount}
-                </div>
-              </div>
-            </div>
-
-            <div className="flex flex-wrap gap-2">
-              <Button size="sm" onClick={() => onNavigate('chat-preview')}>
-                <MessageSquareText className="h-4 w-4" />
-                Chat Preview
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => onNavigate('knowledge')}
-                className="bg-card"
-              >
-                <BookOpen className="h-4 w-4" />
-                Knowledge Base
-              </Button>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={onOpenPublicView}
-                className="text-primary hover:text-primary"
-              >
-                <ExternalLink className="h-3.5 w-3.5" />
-                Public /chat
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
+        {metrics.map((metric) => (
+          <button
+            key={metric.label}
+            type="button"
+            onClick={metric.onClick}
+            className="flex flex-col items-start px-5 py-4 text-left transition-colors duration-150 hover:bg-sage-50/75"
+          >
+            <span className="text-[12px] font-medium text-muted-foreground">
+              {metric.label}
+            </span>
+            <span className="mt-1.5 text-[24px] font-semibold tracking-[-0.03em] text-foreground tabular-nums leading-none">
+              {metric.value}
+            </span>
+            <span className="mt-1.5 text-[11.5px] text-subtle-foreground">
+              {metric.sub}
+            </span>
+          </button>
+        ))}
       </section>
 
-      {/* Supported Scripts Strip */}
-      <Card>
-        <CardContent className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center gap-2.5 text-sm">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-teal-soft text-teal">
-              <Globe2 className="h-4 w-4" />
+      {/* Main 2-Column Workspace Grid */}
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] items-start">
+        {/* Left: Recent Announcements Hairline List */}
+        <section aria-labelledby="recent-heading" className="min-w-0">
+          <div className="rounded-[14px] border border-chat-broadcast-border/80 bg-card shadow-[0_1px_3px_rgba(28,36,30,0.06)] overflow-hidden">
+            <div className="flex items-center justify-between gap-2 border-b border-sage-border/70 bg-primary-soft/65 px-4 py-2.5">
+              <h2
+                id="recent-heading"
+                className="inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-primary"
+              >
+                <Megaphone className="h-3.5 w-3.5 shrink-0" />
+                Recent Announcements
+              </h2>
+              <button
+                type="button"
+                onClick={() => onNavigate('updates')}
+                className="inline-flex items-center gap-1 text-[12px] font-medium text-primary hover:underline"
+              >
+                View all updates
+                <ArrowRight className="h-3.5 w-3.5" />
+              </button>
             </div>
-            <span className="font-semibold text-foreground">
-              Supported Community Languages
-            </span>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            {SUPPORTED_LANGUAGES.map((lang) => (
-              <Badge key={lang.code} variant="secondary" className="font-medium">
-                <span>{lang.name}</span>
-                {lang.nativeName !== lang.name && (
-                  <span className={`ml-1 ${lang.scriptClass}`}>
-                    ({lang.nativeName})
-                  </span>
-                )}
-              </Badge>
-            ))}
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Recent Announcements */}
-      <section aria-labelledby="recent-heading" className="space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h2
-              id="recent-heading"
-              className="text-lg font-semibold tracking-[-0.01em] text-foreground"
-            >
-              Recent Announcements
-            </h2>
-            <p className="text-sm text-muted-foreground">
-              Reopen any announcement to review factual checks, edit wording, or
-              share to the Community Chatbot.
-            </p>
-          </div>
-          {announcements.length > 0 && (
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => onNavigate('history')}
-              className="text-primary hover:text-primary"
-            >
-              View all history
-              <ArrowRight className="h-4 w-4" />
-            </Button>
-          )}
-        </div>
-
-        {recentAnnouncements.length === 0 ? (
-          <Card>
-            <CardContent className="p-6 sm:p-8">
-              <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                <div className="max-w-lg space-y-1.5">
-                  <div className="flex items-center gap-2 text-primary">
-                    <Languages className="h-5 w-5" />
-                    <h3 className="text-base font-semibold text-foreground">
-                      No announcements created yet
-                    </h3>
-                  </div>
-                  <p className="text-sm text-muted-foreground leading-relaxed">
-                    Open the Composer to draft a notice or load Hope
-                    Foundation’s Free Education Awareness Camp sample in one
-                    click.
+            {recentAnnouncements.length === 0 ? (
+              <div className="px-6 py-10 text-center space-y-3">
+                <div className="mx-auto flex justify-center">
+                  <BhashaMascot character="chitthi" mood="idle" size={68} />
+                </div>
+                <div className="space-y-1 max-w-sm mx-auto">
+                  <p className="text-[14px] font-medium text-foreground">
+                    No announcements yet
+                  </p>
+                  <p className="text-[12.5px] text-muted-foreground leading-relaxed">
+                    Draft an announcement once, review Hindi and Bengali
+                    translations, and share it directly to your WhatsApp
+                    Chatbot.
                   </p>
                 </div>
                 <Button
+                  size="sm"
                   onClick={() => onNavigate('compose')}
-                  className="shrink-0"
+                  className="mt-1"
                 >
-                  <FilePlus2 className="h-4 w-4" />
+                  <PenSquare className="h-3.5 w-3.5" />
                   Create First Announcement
                 </Button>
               </div>
-            </CardContent>
-          </Card>
-        ) : (
-          <div className="grid gap-3">
-            {recentAnnouncements.map((item) => (
-              <Card
-                key={item.id}
-                className="transition-colors hover:border-primary/40"
+            ) : (
+              <ul className="divide-y divide-border">
+                {recentAnnouncements.map((item) => {
+                  const isLive = isAnnouncementActiveForChatbot(item)
+                  const statusMeta = getAnnouncementStatusMeta(item.status)
+                  const dotClass = getStatusDotColor(item.status, isLive)
+
+                  return (
+                    <li key={item.id}>
+                      <button
+                        type="button"
+                        onClick={() => onOpenAnnouncement(item)}
+                        className="group flex w-full items-center justify-between gap-4 px-4 py-3 text-left transition-colors duration-150 hover:bg-sage-50/65"
+                      >
+                        <div className="min-w-0 flex-1 space-y-1">
+                          <div className="flex items-center gap-2 min-w-0">
+                            <span
+                              className={cn(
+                                'h-2 w-2 rounded-full shrink-0',
+                                dotClass,
+                              )}
+                              title={statusMeta.label}
+                            />
+                            <span className="truncate text-[13.5px] font-medium text-foreground group-hover:text-primary transition-colors">
+                              {item.title}
+                            </span>
+                          </div>
+                          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 pl-4 text-[12px] text-muted-foreground">
+                            <span>{item.category}</span>
+                            <span className="text-subtle-foreground">·</span>
+                            <span>
+                              {isLive
+                                ? 'Live in WhatsApp Chatbot'
+                                : item.status === 'scheduled'
+                                  ? 'Scheduled'
+                                  : item.status === 'draft'
+                                    ? 'Draft'
+                                    : statusMeta.label}
+                            </span>
+                            <span className="text-subtle-foreground">·</span>
+                            <span className="uppercase tracking-[0.02em] text-[11px] font-medium text-subtle-foreground">
+                              {item.translations
+                                .map((t) => t.language)
+                                .join(' · ')}
+                            </span>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center gap-2 shrink-0">
+                          <span className="hidden sm:inline text-[12px] text-subtle-foreground tabular-nums">
+                            {formatShortDate(item.createdAt)}
+                          </span>
+                          <ChevronRight className="h-4 w-4 text-subtle-foreground group-hover:text-foreground transition-colors" />
+                        </div>
+                      </button>
+                    </li>
+                  )
+                })}
+              </ul>
+            )}
+          </div>
+        </section>
+
+        {/* Right: Community Assistant Panel */}
+        <section aria-labelledby="assistant-panel-heading" className="min-w-0">
+          <div className="rounded-[14px] border border-chat-broadcast-border/80 bg-card shadow-[0_1px_3px_rgba(28,36,30,0.06)] divide-y divide-border overflow-hidden">
+            <div className="flex items-center justify-between gap-2 border-b border-sage-border/70 bg-primary-soft/65 px-4 py-2.5">
+              <h2
+                id="assistant-panel-heading"
+                className="inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-primary"
               >
-                <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
-                  <div className="min-w-0 space-y-1.5">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <Badge variant="default">{item.category}</Badge>
-                      <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
-                        <Clock className="h-3.5 w-3.5" />
-                        {formatShortDate(item.createdAt)}
-                      </span>
-                    </div>
-                    <h3 className="text-base font-semibold text-foreground truncate">
-                      {item.title}
-                    </h3>
-                    <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-                      <span className="text-xs text-muted-foreground">
-                        Languages:
-                      </span>
-                      {item.translations.map((tr) => {
-                        const meta = LANGUAGE_MAP[tr.language]
-                        return (
-                          <Badge
-                            key={tr.language}
-                            variant="secondary"
-                            className="text-[11.5px] font-medium"
-                          >
-                            {meta.name}
-                          </Badge>
-                        )
-                      })}
-                    </div>
+                <Bot className="h-3.5 w-3.5 shrink-0" />
+                WhatsApp Chatbot Assistant
+              </h2>
+              <button
+                type="button"
+                onClick={onOpenPublicView}
+                className="inline-flex items-center gap-1 text-[12px] font-medium text-primary hover:underline"
+              >
+                Open /chat
+                <ExternalLink className="h-3 w-3" />
+              </button>
+            </div>
+            {/* Identity & Status */}
+            <div className="p-4 space-y-2.5">
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[7px] bg-primary text-primary-foreground">
+                    <Bot className="h-4 w-4" />
                   </div>
-                  <div className="shrink-0">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => onOpenAnnouncement(item)}
-                      className="w-full sm:w-auto"
-                    >
-                      Open Translations
-                      <ArrowRight className="h-4 w-4" />
-                    </Button>
+                  <div className="min-w-0">
+                    <p className="truncate text-[14px] font-semibold text-foreground leading-tight">
+                      {assistantConfig.name}
+                    </p>
+                    <p className="text-[12px] text-muted-foreground mt-0.5">
+                      WhatsApp Chatbot · Grounded AI
+                    </p>
                   </div>
                 </div>
-              </Card>
-            ))}
+                <span className="inline-flex items-center gap-1.5 rounded-[5px] border border-border bg-surface-subtle px-2 py-0.5 text-[11.5px] font-medium text-foreground shrink-0">
+                  <span
+                    className={cn(
+                      'h-1.5 w-1.5 rounded-full',
+                      assistantConfig.enabled
+                        ? 'bg-success'
+                        : 'bg-subtle-foreground',
+                    )}
+                  />
+                  {assistantConfig.enabled ? 'Active' : 'Paused'}
+                </span>
+              </div>
+
+              <p className="text-[12.5px] text-muted-foreground leading-relaxed">
+                Answers community questions strictly from{' '}
+                <strong className="font-medium text-foreground">
+                  {publishedEntries.length} published programmes
+                </strong>{' '}
+                and{' '}
+                <strong className="font-medium text-foreground">
+                  {liveUpdatesCount} live broadcasts
+                </strong>
+                .
+              </p>
+            </div>
+
+            {/* Clean Quick Navigation Rows */}
+            <div className="divide-y divide-border">
+              <button
+                type="button"
+                onClick={() => onNavigate('chat-preview')}
+                className="flex w-full items-center justify-between px-4 py-2.5 text-[13px] font-medium text-foreground transition-colors duration-150 hover:bg-sage-50/65"
+              >
+                <span className="flex items-center gap-2.5">
+                  <MessageSquareText className="h-4 w-4 text-primary" />
+                  Test in WhatsApp Chatbot Preview
+                </span>
+                <ChevronRight className="h-4 w-4 text-subtle-foreground" />
+              </button>
+              <button
+                type="button"
+                onClick={() => onNavigate('knowledge')}
+                className="flex w-full items-center justify-between px-4 py-2.5 text-[13px] font-medium text-foreground transition-colors duration-150 hover:bg-sage-50/65"
+              >
+                <span className="flex items-center gap-2.5">
+                  <BookOpen className="h-4 w-4 text-primary" />
+                  Manage Knowledge Base
+                </span>
+                <span className="flex items-center gap-1.5 text-[12px] text-muted-foreground tabular-nums">
+                  {publishedEntries.length}
+                  <ChevronRight className="h-4 w-4 text-subtle-foreground" />
+                </span>
+              </button>
+              <button
+                type="button"
+                onClick={() => onNavigate('assistant')}
+                className="flex w-full items-center justify-between px-4 py-2.5 text-[13px] font-medium text-foreground transition-colors duration-150 hover:bg-sage-50/65"
+              >
+                <span className="flex items-center gap-2.5">
+                  <Settings2 className="h-4 w-4 text-primary" />
+                  Assistant Setup &amp; Channels
+                </span>
+                <ChevronRight className="h-4 w-4 text-subtle-foreground" />
+              </button>
+            </div>
+
+            {/* Supported Languages Footer */}
+            <div className="bg-surface-subtle px-4 py-3 flex items-center justify-between gap-2 text-[12px]">
+              <span className="text-muted-foreground font-medium">
+                Supported scripts
+              </span>
+              <div className="flex items-center gap-2 text-foreground font-medium">
+                {SUPPORTED_LANGUAGES.map((lang, idx) => (
+                  <span key={lang.code} className="inline-flex items-center gap-2">
+                    {idx > 0 && (
+                      <span className="text-subtle-foreground">·</span>
+                    )}
+                    <span className={LANGUAGE_MAP[lang.code].scriptClass}>
+                      {lang.nativeName}
+                    </span>
+                  </span>
+                ))}
+              </div>
+            </div>
           </div>
-        )}
-      </section>
+        </section>
+      </div>
+
+      {/* Dashboard-only one-shot walk-by greeting from Chitthi */}
+      <ChitthiDashboardGreeting />
     </div>
   )
 }

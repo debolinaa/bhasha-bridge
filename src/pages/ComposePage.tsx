@@ -2,26 +2,14 @@ import { useState } from 'react'
 import {
   AlertCircle,
   Check,
-  CheckCircle2,
   FileText,
-  Info,
   Loader2,
   RefreshCw,
   Sparkles,
 } from 'lucide-react'
+import { BhashaMascot } from '@/components/BhashaMascot'
 import { Alert } from '@/components/ui/alert'
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { Textarea } from '@/components/ui/textarea'
 import {
   ANNOUNCEMENT_CATEGORIES,
   LANGUAGE_MAP,
@@ -82,20 +70,20 @@ export function ComposePage({
 
   const errors: FormErrors = {}
   if (trimmedTitle.length === 0) {
-    errors.title = 'Please enter a short, clear title for this announcement.'
+    errors.title = 'Enter a short, clear title for this announcement.'
   } else if (trimmedTitle.length < 3) {
     errors.title = 'Title should be at least 3 characters.'
   }
 
   if (trimmedMessage.length === 0) {
-    errors.message = 'Please write the announcement message you want to share.'
+    errors.message = 'Write the announcement message you want to translate.'
   } else if (trimmedMessage.length < 15) {
     errors.message =
-      'Please include a bit more detail (at least 15 characters) so the translation is clear.'
+      'Include a bit more detail (at least 15 characters) for an accurate translation.'
   }
 
   if (targetLanguages.length === 0) {
-    errors.targetLanguages = 'Select at least one target language to generate.'
+    errors.targetLanguages = 'Select at least one target language.'
   }
 
   const isFormValid =
@@ -147,55 +135,46 @@ export function ComposePage({
   const sourceScriptClass = LANGUAGE_MAP[sourceLanguage].scriptClass
 
   return (
-    <div className="space-y-6">
-      {/* Page Header */}
-      <div className="space-y-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-[-0.02em] text-foreground">
-            Create New Announcement
+    <div className="space-y-5">
+      {/* Header + Compact Sample Loader */}
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div className="space-y-1.5">
+          <h1 className="type-page-title text-[28px] sm:text-[32px] text-foreground">
+            New Announcement
           </h1>
-          <p className="mt-1 text-[15px] text-muted-foreground">
-            Write your message once. BhashaBridge translates and simplifies it
-            for your Community Chatbot while preserving every date, location,
-            fee, and contact number.
+          <p className="text-[13.5px] text-muted-foreground">
+            Write once in plain language. Gemini translates and simplifies while
+            preserving every date, venue, amount, and contact number.
           </p>
         </div>
 
-        {/* Hope Foundation Demo Samples Bar */}
-        <div className="rounded-lg border border-border bg-card px-4 py-3 shadow-[0_1px_3px_rgba(28,36,32,0.07),0_1px_2px_rgba(28,36,32,0.04)] flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex flex-wrap items-center gap-2">
-            <Badge variant="teal" className="text-[11px]">
-              Hope Foundation Demo Samples
-            </Badge>
-            <span className="text-xs text-muted-foreground">
-              Consistent with Hope Foundation Kolkata programme details:
-            </span>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            {SAMPLE_ANNOUNCEMENTS.map((sample, idx) => (
-              <button
-                key={sample.label}
-                type="button"
-                disabled={isGenerating}
-                onClick={() => handleLoadSample(idx)}
-                className="inline-flex items-center gap-1.5 rounded-md border border-border bg-surface-subtle px-2.5 py-1.5 text-xs font-medium text-foreground hover:border-primary/50 hover:bg-primary-soft transition-colors disabled:opacity-50"
-              >
-                <FileText className="h-3.5 w-3.5 text-primary" />
-                {sample.label}
-              </button>
-            ))}
-          </div>
+        <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+          <span className="text-[11.5px] font-medium text-subtle-foreground mr-0.5">
+            Load sample:
+          </span>
+          {SAMPLE_ANNOUNCEMENTS.map((sample, idx) => (
+            <button
+              key={sample.label}
+              type="button"
+              disabled={isGenerating}
+              onClick={() => handleLoadSample(idx)}
+              className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1 text-[12px] font-medium text-foreground shadow-[0_1px_1px_rgba(28,36,30,0.04)] transition-colors hover:border-sage-border hover:bg-primary-soft hover:text-primary disabled:opacity-50"
+            >
+              <FileText className="h-3 w-3 text-primary" />
+              {sample.label}
+            </button>
+          ))}
         </div>
       </div>
 
       {/* API Error Banner */}
       {errorMessage && (
         <Alert variant="destructive" role="alert">
-          <AlertCircle className="h-5 w-5 shrink-0 mt-0.5" />
+          <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
           <div className="flex-1 space-y-2">
             <p className="font-semibold">Could not generate translations</p>
-            <p className="text-sm">{errorMessage}</p>
-            <div className="flex flex-wrap gap-2 pt-1">
+            <p className="text-[13px]">{errorMessage}</p>
+            <div className="flex flex-wrap gap-2 pt-0.5">
               <Button
                 type="button"
                 variant="destructiveOutline"
@@ -228,372 +207,289 @@ export function ComposePage({
         </Alert>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start">
-        {/* Main Composer Form */}
-        <form onSubmit={handleFormSubmit} noValidate className="space-y-6">
-          <Card>
-            <CardHeader>
-              <CardTitle>1. Announcement Details</CardTitle>
-              <CardDescription>
-                Give your notice a clear title and choose the category that best
-                fits.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-5">
-              {/* Title */}
-              <div className="space-y-2">
-                <Label htmlFor="announcement-title">
-                  Announcement Title <span className="text-destructive">*</span>
-                </Label>
-                <Input
-                  id="announcement-title"
-                  value={title}
-                  onChange={(e) => {
-                    setTitle(e.target.value)
-                    if (errorMessage) onDismissError()
-                  }}
-                  onBlur={() => setTouched((prev) => ({ ...prev, title: true }))}
-                  placeholder="e.g., Free Community Eye Check-up Camp — 18 May"
-                  maxLength={140}
-                  disabled={isGenerating}
-                  aria-invalid={Boolean(touched.title && errors.title)}
-                  aria-describedby="title-help"
-                  className={cn(
-                    touched.title &&
-                      errors.title &&
-                      'border-destructive focus:border-destructive focus:ring-destructive/15',
-                  )}
-                />
-                {touched.title && errors.title ? (
-                  <p id="title-help" className="text-xs font-medium text-destructive">
-                    {errors.title}
-                  </p>
+      {/* Notion-style Document Canvas + Linear Properties Rail */}
+      <form
+        onSubmit={handleFormSubmit}
+        noValidate
+        className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_292px] items-start"
+      >
+        {/* Left: Clean Document Composer */}
+        <div className="space-y-4 min-w-0">
+          <div className="rounded-[14px] border border-border bg-card shadow-[0_1px_3px_rgba(28,36,30,0.06)] overflow-hidden">
+            {/* Document Title Input */}
+            <div className="border-b border-border px-5 py-4">
+              <label htmlFor="announcement-title" className="sr-only">
+                Announcement Title
+              </label>
+              <input
+                id="announcement-title"
+                type="text"
+                value={title}
+                onChange={(e) => {
+                  setTitle(e.target.value)
+                  if (errorMessage) onDismissError()
+                }}
+                onBlur={() => setTouched((prev) => ({ ...prev, title: true }))}
+                placeholder="Announcement title (e.g., Free Community Eye Check-up Camp)"
+                maxLength={140}
+                disabled={isGenerating}
+                aria-invalid={Boolean(touched.title && errors.title)}
+                className="w-full bg-transparent text-[18px] font-semibold tracking-[-0.02em] text-foreground placeholder:text-subtle-foreground focus:outline-none disabled:opacity-50"
+              />
+              {touched.title && errors.title && (
+                <p className="mt-1.5 text-[12px] font-medium text-destructive">
+                  {errors.title}
+                </p>
+              )}
+            </div>
+
+            {/* Document Body Textarea */}
+            <div className="px-5 py-4">
+              <label htmlFor="announcement-message" className="sr-only">
+                Announcement Message
+              </label>
+              <textarea
+                id="announcement-message"
+                rows={10}
+                lang={sourceLanguage}
+                value={message}
+                onChange={(e) => {
+                  setMessage(e.target.value)
+                  if (errorMessage) onDismissError()
+                }}
+                onBlur={() =>
+                  setTouched((prev) => ({ ...prev, message: true }))
+                }
+                placeholder={`Write your announcement in ${LANGUAGE_MAP[sourceLanguage].name} — include date, time, venue, eligibility, fee details, and contact number...`}
+                maxLength={4000}
+                disabled={isGenerating}
+                aria-invalid={Boolean(touched.message && errors.message)}
+                className={cn(
+                  'w-full min-h-[260px] resize-y bg-transparent text-[14.5px] text-foreground placeholder:text-subtle-foreground focus:outline-none disabled:opacity-50',
+                  sourceScriptClass,
+                )}
+              />
+              {touched.message && errors.message && (
+                <p className="mt-1.5 text-[12px] font-medium text-destructive">
+                  {errors.message}
+                </p>
+              )}
+            </div>
+
+            {/* Document Footer Action Bar */}
+            <div className="flex flex-col gap-3 border-t border-border bg-surface-subtle px-5 py-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex flex-wrap items-center gap-2 text-[12px] text-muted-foreground tabular-nums">
+                <span>
+                  {wordCount} {wordCount === 1 ? 'word' : 'words'}
+                </span>
+                <span className="text-subtle-foreground">·</span>
+                <span>{message.length}/4000</span>
+                {targetLanguages.length > 0 && (
+                  <>
+                    <span className="text-subtle-foreground">·</span>
+                    <span>
+                      Output:{' '}
+                      <strong className="font-medium text-foreground">
+                        {targetLanguages
+                          .map((c) => LANGUAGE_MAP[c].name)
+                          .join(', ')}
+                      </strong>
+                    </span>
+                  </>
+                )}
+              </div>
+
+              <Button
+                type="submit"
+                size="default"
+                disabled={!isFormValid || isGenerating}
+                className="w-full sm:w-auto"
+              >
+                {isGenerating ? (
+                  <>
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    Generating...
+                  </>
                 ) : (
-                  <p id="title-help" className="text-xs text-muted-foreground">
-                    A short heading that helps staff and community members
-                    recognise the topic immediately.
-                  </p>
+                  <>
+                    <Sparkles className="h-3.5 w-3.5" />
+                    Generate Translations
+                  </>
                 )}
-              </div>
-
-              {/* Category */}
-              <fieldset className="space-y-2.5" disabled={isGenerating}>
-                <legend className="text-sm font-semibold text-foreground">
-                  Category <span className="text-destructive">*</span>
-                </legend>
-                <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-                  {ANNOUNCEMENT_CATEGORIES.map((cat) => {
-                    const selected = category === cat
-                    return (
-                      <button
-                        key={cat}
-                        type="button"
-                        onClick={() => setCategory(cat)}
-                        aria-pressed={selected}
-                        className={cn(
-                          'flex items-center justify-between rounded-md border px-3 py-2.5 text-left text-sm font-medium transition-colors',
-                          selected
-                            ? 'border-primary bg-primary-soft text-primary'
-                            : 'border-input bg-card text-foreground hover:bg-muted',
-                        )}
-                      >
-                        <span className="truncate">{cat}</span>
-                        {selected && (
-                          <Check className="h-4 w-4 shrink-0 text-primary" />
-                        )}
-                      </button>
-                    )
-                  })}
-                </div>
-              </fieldset>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle>2. Languages</CardTitle>
-              <CardDescription>
-                Choose the language you are writing in and select all languages
-                you want ready for your Community Chatbot.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-6">
-              {/* Source Language */}
-              <fieldset className="space-y-2.5" disabled={isGenerating}>
-                <legend className="text-sm font-semibold text-foreground">
-                  Original Language <span className="text-destructive">*</span>
-                </legend>
-                <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-                  {SUPPORTED_LANGUAGES.map((lang) => {
-                    const selected = sourceLanguage === lang.code
-                    return (
-                      <button
-                        key={lang.code}
-                        type="button"
-                        onClick={() => setSourceLanguage(lang.code)}
-                        aria-pressed={selected}
-                        className={cn(
-                          'flex items-center justify-between rounded-md border px-3.5 py-2.5 text-left transition-colors',
-                          selected
-                            ? 'border-primary bg-primary text-primary-foreground'
-                            : 'border-input bg-card text-foreground hover:bg-muted',
-                        )}
-                      >
-                        <div>
-                          <div className="text-sm font-semibold leading-snug">
-                            {lang.name}
-                          </div>
-                          <div
-                            className={cn(
-                              'text-xs',
-                              lang.scriptClass,
-                              selected
-                                ? 'text-primary-foreground/85'
-                                : 'text-muted-foreground',
-                            )}
-                          >
-                            {lang.nativeName}
-                          </div>
-                        </div>
-                        {selected && <Check className="h-4 w-4 shrink-0" />}
-                      </button>
-                    )
-                  })}
-                </div>
-              </fieldset>
-
-              {/* Target Languages */}
-              <fieldset className="space-y-2.5" disabled={isGenerating}>
-                <div className="flex items-center justify-between gap-2">
-                  <legend className="text-sm font-semibold text-foreground">
-                    Target Languages <span className="text-destructive">*</span>
-                  </legend>
-                  <button
-                    type="button"
-                    onClick={handleSelectAllTargets}
-                    className="text-xs font-semibold text-primary hover:underline"
-                  >
-                    Select all 3
-                  </button>
-                </div>
-                <p className="text-xs text-muted-foreground">
-                  Select one or more languages. Including your original language
-                  creates a simpler, easier-to-read version in that language too.
-                </p>
-
-                <div className="grid gap-2.5 sm:grid-cols-3">
-                  {SUPPORTED_LANGUAGES.map((lang) => {
-                    const checked = targetLanguages.includes(lang.code)
-                    const isSameAsSource = sourceLanguage === lang.code
-                    return (
-                      <label
-                        key={lang.code}
-                        className={cn(
-                          'flex cursor-pointer items-start gap-3 rounded-md border p-3.5 transition-colors',
-                          checked
-                            ? 'border-primary bg-primary-soft'
-                            : 'border-input bg-card hover:bg-surface-subtle',
-                          isGenerating && 'pointer-events-none opacity-60',
-                        )}
-                      >
-                        <input
-                          type="checkbox"
-                          checked={checked}
-                          onChange={() => handleToggleTarget(lang.code)}
-                          className="mt-0.5 h-4 w-4 rounded border-input accent-primary"
-                        />
-                        <div className="min-w-0">
-                          <div className="flex flex-wrap items-center gap-1.5">
-                            <span className="text-sm font-semibold text-foreground">
-                              {lang.name}
-                            </span>
-                            <span
-                              className={cn(
-                                'text-xs text-muted-foreground',
-                                lang.scriptClass,
-                              )}
-                            >
-                              ({lang.nativeName})
-                            </span>
-                          </div>
-                          {isSameAsSource && (
-                            <Badge
-                              variant="teal"
-                              className="mt-1.5 text-[10.5px] px-1.5 py-0"
-                            >
-                              Simplified version
-                            </Badge>
-                          )}
-                        </div>
-                      </label>
-                    )
-                  })}
-                </div>
-
-                {touched.targetLanguages && errors.targetLanguages && (
-                  <p className="text-xs font-medium text-destructive">
-                    {errors.targetLanguages}
-                  </p>
-                )}
-              </fieldset>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle>3. Announcement Message</CardTitle>
-              <CardDescription>
-                Write naturally in {LANGUAGE_MAP[sourceLanguage].name}. You do
-                not need to simplify it yourself — BhashaBridge will make it
-                clear while keeping every date, venue, and number intact.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-3">
-              <div className="space-y-2">
-                <Label htmlFor="announcement-message">
-                  Message Text <span className="text-destructive">*</span>
-                </Label>
-                <Textarea
-                  id="announcement-message"
-                  rows={7}
-                  lang={sourceLanguage}
-                  value={message}
-                  onChange={(e) => {
-                    setMessage(e.target.value)
-                    if (errorMessage) onDismissError()
-                  }}
-                  onBlur={() =>
-                    setTouched((prev) => ({ ...prev, message: true }))
-                  }
-                  placeholder="Write the full announcement here, including date, time, location, eligibility, and contact number..."
-                  maxLength={4000}
-                  disabled={isGenerating}
-                  aria-invalid={Boolean(touched.message && errors.message)}
-                  aria-describedby="message-meta"
-                  className={cn(
-                    'min-h-[180px] resize-y',
-                    sourceScriptClass,
-                    touched.message &&
-                      errors.message &&
-                      'border-destructive focus:border-destructive focus:ring-destructive/15',
-                  )}
-                />
-                <div
-                  id="message-meta"
-                  className="flex flex-wrap items-center justify-between gap-2 text-xs"
-                >
-                  {touched.message && errors.message ? (
-                    <span className="font-medium text-destructive">
-                      {errors.message}
-                    </span>
-                  ) : (
-                    <span className="text-muted-foreground">
-                      Dates, times, addresses, fees, and phone numbers are
-                      preserved automatically.
-                    </span>
-                  )}
-                  <span className="text-muted-foreground tabular-nums">
-                    {wordCount} {wordCount === 1 ? 'word' : 'words'} ·{' '}
-                    {message.length}/4000
-                  </span>
-                </div>
-              </div>
-
-              <div className="flex flex-col gap-3 pt-3 sm:flex-row sm:items-center sm:justify-between border-t border-border">
-                <p className="text-xs text-muted-foreground">
-                  {targetLanguages.length > 0
-                    ? `Will generate ${targetLanguages.length} ${
-                        targetLanguages.length === 1 ? 'version' : 'versions'
-                      }: ${targetLanguages
-                        .map((code) => LANGUAGE_MAP[code].name)
-                        .join(', ')}`
-                    : 'Select at least one target language above.'}
-                </p>
-
-                <Button
-                  type="submit"
-                  size="lg"
-                  disabled={!isFormValid || isGenerating}
-                  className="w-full sm:w-auto min-w-[220px]"
-                >
-                  {isGenerating ? (
-                    <>
-                      <Loader2 className="h-4 w-4 animate-spin" />
-                      Translating &amp; Simplifying...
-                    </>
-                  ) : (
-                    <>
-                      <Sparkles className="h-4 w-4" />
-                      Generate Translations
-                    </>
-                  )}
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
+              </Button>
+            </div>
+          </div>
 
           {isGenerating && (
-            <Alert variant="info" role="status" aria-live="polite">
-              <Loader2 className="h-5 w-5 shrink-0 animate-spin mt-0.5" />
-              <div className="space-y-1">
-                <p className="font-semibold">
-                  Preparing clear translations with Gemini...
+            <Alert variant="info" role="status" aria-live="polite" className="items-center">
+              <BhashaMascot character="chitthi" mood="thinking" size={46} />
+              <div className="space-y-0.5">
+                <p className="font-medium">
+                  Translating and simplifying with Gemini...
                 </p>
-                <p className="text-xs leading-relaxed">
-                  Simplifying language and double-checking dates, locations, and
-                  contact details for{' '}
+                <p className="text-[12.5px] opacity-90">
+                  Verifying dates, venues, amounts, and contact numbers for{' '}
                   {targetLanguages
                     .map((code) => LANGUAGE_MAP[code].name)
                     .join(', ')}
-                  . This usually takes a few seconds.
+                  .
                 </p>
               </div>
             </Alert>
           )}
-        </form>
+        </div>
 
-        {/* Helpful Writing Guide Sidebar */}
-        <aside className="space-y-4">
-          <Card>
-            <CardHeader className="pb-3">
-              <CardTitle className="text-sm flex items-center gap-2">
-                <CheckCircle2 className="h-4 w-4 text-primary" />
-                Checklist for Clear Notices
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-2.5 text-xs text-muted-foreground leading-relaxed">
-              <p>Before generating, check if your message includes:</p>
-              <ul className="space-y-1.5 list-disc pl-4">
-                <li>Exact date, day, and start–end time</li>
-                <li>Venue name and local landmark</li>
-                <li>Who can attend or what documents to bring</li>
-                <li>Whether it is free or has any fee</li>
-                <li>A contact name and phone number</li>
-              </ul>
-            </CardContent>
-          </Card>
+        {/* Right: Properties Inspector */}
+        <aside className="rounded-[14px] border border-chat-broadcast-border/80 bg-card shadow-[0_1px_3px_rgba(28,36,30,0.06)] divide-y divide-border overflow-hidden lg:sticky lg:top-[72px]">
+          <div className="bg-primary-soft/65 px-4 py-2.5">
+            <p className="text-[12px] font-semibold text-primary">
+              Announcement Settings
+            </p>
+          </div>
+          {/* Category */}
+          <div className="p-4 space-y-2">
+            <label
+              htmlFor="compose-category"
+              className="block text-[11.5px] font-medium uppercase tracking-[0.04em] text-subtle-foreground"
+            >
+              Category
+            </label>
+            <select
+              id="compose-category"
+              value={category}
+              disabled={isGenerating}
+              onChange={(e) =>
+                setCategory(e.target.value as AnnouncementCategory)
+              }
+              className="h-9 w-full rounded-[8px] border border-input bg-card px-2.5 text-[13px] font-medium text-foreground focus:border-primary focus:outline-none focus:ring-[3px] focus:ring-primary/14"
+            >
+              {ANNOUNCEMENT_CATEGORIES.map((cat) => (
+                <option key={cat} value={cat}>
+                  {cat}
+                </option>
+              ))}
+            </select>
+          </div>
 
-          <Card>
-            <CardHeader className="pb-2">
-              <CardTitle className="text-sm flex items-center gap-2">
-                <Info className="h-4 w-4 text-teal" />
-                Human Review First
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="text-xs text-muted-foreground leading-relaxed space-y-2">
-              <p>
-                BhashaBridge never publishes drafts automatically. After
-                generating translations, you will review and edit each language
-                card before clicking Share to Chatbot.
+          {/* Original Language */}
+          <fieldset className="p-4 space-y-2" disabled={isGenerating}>
+            <legend className="text-[11.5px] font-medium uppercase tracking-[0.04em] text-subtle-foreground">
+              Original Language
+            </legend>
+            <div className="grid grid-cols-3 gap-1 rounded-full border border-border bg-surface-subtle p-0.5">
+              {SUPPORTED_LANGUAGES.map((lang) => {
+                const selected = sourceLanguage === lang.code
+                return (
+                  <button
+                    key={lang.code}
+                    type="button"
+                    aria-pressed={selected}
+                    onClick={() => setSourceLanguage(lang.code)}
+                    className={cn(
+                      'rounded-full py-1.5 text-[12px] font-medium transition-colors',
+                      selected
+                        ? 'bg-card text-primary shadow-[0_1px_2px_rgba(20,30,24,0.08)]'
+                        : 'text-muted-foreground hover:text-foreground',
+                    )}
+                  >
+                    {lang.name}
+                  </button>
+                )
+              })}
+            </div>
+          </fieldset>
+
+          {/* Target Languages */}
+          <fieldset className="p-4 space-y-2.5" disabled={isGenerating}>
+            <div className="flex items-center justify-between gap-2">
+              <legend className="text-[11.5px] font-medium uppercase tracking-[0.04em] text-subtle-foreground">
+                Target Languages
+              </legend>
+              <button
+                type="button"
+                onClick={handleSelectAllTargets}
+                className="text-[11.5px] font-medium text-primary hover:underline"
+              >
+                Select all
+              </button>
+            </div>
+
+            <div className="space-y-1.5">
+              {SUPPORTED_LANGUAGES.map((lang) => {
+                const checked = targetLanguages.includes(lang.code)
+                const isSameAsSource = sourceLanguage === lang.code
+                return (
+                  <label
+                    key={lang.code}
+                    className={cn(
+                      'flex cursor-pointer items-center justify-between gap-2 rounded-[6px] border px-2.5 py-2 transition-colors',
+                      checked
+                        ? 'border-sage-border bg-sage-soft/75'
+                        : 'border-border bg-card hover:bg-surface-subtle',
+                      isGenerating && 'pointer-events-none opacity-60',
+                    )}
+                  >
+                    <span className="flex items-center gap-2.5 min-w-0">
+                      <input
+                        type="checkbox"
+                        checked={checked}
+                        onChange={() => handleToggleTarget(lang.code)}
+                        className="sr-only"
+                      />
+                      <span
+                        className={cn(
+                          'flex h-4 w-4 shrink-0 items-center justify-center rounded-[4px] border transition-colors',
+                          checked
+                            ? 'border-primary bg-primary text-primary-foreground'
+                            : 'border-input bg-card',
+                        )}
+                      >
+                        {checked && <Check className="h-3 w-3" />}
+                      </span>
+                      <span className="text-[13px] font-medium text-foreground">
+                        {lang.name}
+                      </span>
+                      {lang.nativeName !== lang.name && (
+                        <span
+                          className={cn(
+                            'text-[12px] text-muted-foreground',
+                            lang.scriptClass,
+                          )}
+                        >
+                          {lang.nativeName}
+                        </span>
+                      )}
+                    </span>
+                    {isSameAsSource && (
+                      <span className="text-[10.5px] font-medium text-primary shrink-0">
+                        Simplified
+                      </span>
+                    )}
+                  </label>
+                )
+              })}
+            </div>
+
+            {touched.targetLanguages && errors.targetLanguages && (
+              <p className="text-[12px] font-medium text-destructive">
+                {errors.targetLanguages}
               </p>
-              <p>
-                Your announcement is saved locally in your browser history so
-                you can edit, republish, or withdraw it anytime.
-              </p>
-            </CardContent>
-          </Card>
+            )}
+          </fieldset>
+
+          {/* Compact Quality Checklist */}
+          <div className="p-4 space-y-2 text-[12px] text-muted-foreground">
+            <p className="text-[11.5px] font-medium uppercase tracking-[0.04em] text-subtle-foreground">
+              Review Workflow
+            </p>
+            <ul className="space-y-1.5 leading-relaxed">
+              <li>• Include exact date, time, venue, and helpline.</li>
+              <li>• Drafts stay private until you click Share to WhatsApp Chatbot.</li>
+              <li>• Factual checks verify numbers &amp; dates automatically.</li>
+            </ul>
+          </div>
         </aside>
-      </div>
+      </form>
     </div>
   )
 }

@@ -3,16 +3,16 @@ import { cva, type VariantProps } from 'class-variance-authority'
 import { cn } from '@/lib/utils'
 
 const alertVariants = cva(
-  'flex items-start gap-3 rounded-lg border px-4 py-3.5 text-sm leading-relaxed',
+  'flex items-start gap-2.5 rounded-[10px] border px-3.5 py-2.5 text-[13px] leading-relaxed',
   {
     variants: {
       variant: {
-        default: 'border-border bg-muted text-foreground',
+        default: 'border-border bg-surface-subtle text-foreground',
         warning: 'border-warning-border bg-warning-bg text-warning-text',
         destructive:
           'border-destructive-border bg-destructive-bg text-destructive',
         success: 'border-success-border bg-success-bg text-success',
-        info: 'border-teal/25 bg-teal-soft text-[#194740]',
+        info: 'border-sage-border bg-sage-soft text-[#1f3b31]',
       },
     },
     defaultVariants: {

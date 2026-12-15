@@ -52,6 +52,7 @@ export default async function handler(
     apiKey: process.env.GEMINI_API_KEY,
     model: process.env.GEMINI_MODEL,
     useMock: process.env.BHASHABRIDGE_USE_MOCK,
+    useEmbeddings: process.env.GEMINI_USE_EMBEDDINGS,
   })
 
   res.statusCode = result.status

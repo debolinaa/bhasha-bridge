@@ -4,8 +4,8 @@
 
 BhashaBridge is a multilingual AI communication platform for nonprofit organisations, community workers, and volunteers. It combines two core capabilities in **English**, **Hindi (हिन्दी)**, and **Bengali (বাংলা)**:
 
-1. **Communication Studio:** Write a community announcement once, simplify and translate it via Google Gemini with deterministic factual-preservation checks, review and edit every language card, and share directly through WhatsApp click-to-chat.
-2. **Community AI Assistant Builder:** Configure an organisation-specific multilingual community assistant grounded strictly in approved, published programme knowledge — previewable inside the dashboard and accessible via a clean public website chat view (`/chat`).
+1. **Communication Studio & Community Updates:** Write a community announcement once, simplify and translate it via Google Gemini with deterministic factual-preservation checks, review and edit every language card, and click **Share to Chatbot** to broadcast it as an official organisation message inside the public chatbot.
+2. **Community AI Assistant (Gemini RAG):** Configure an organisation-specific multilingual community assistant powered by Retrieval-Augmented Generation (`server/lib/ragRetriever.ts` + Google Gemini), grounded strictly in approved, published programme knowledge and live announcements — previewable inside the dashboard and accessible via a clean public website chat view (`/chat`).
 
 ---
 
@@ -15,19 +15,19 @@ BhashaBridge is a multilingual AI communication platform for nonprofit organisat
 - **Announcement Composer:** Create notices with title, 6 categories (`Education`, `Healthcare`, `Community Events`, `Public Announcements`, `Important Reminders`, `Other`), source language, and multi-select target languages.
 - **Gemini Translation & Simplification (`POST /api/translate`):** Translates and simplifies formal text into natural everyday English, Hindi, and Bengali while preserving dates, times, venues, names, fees, phone numbers, and conditions.
 - **Live Factual-Preservation Checks (`shared/factualChecks.ts`):** Automatically verifies numbers, fees, times, phone numbers, links, and organisation protected terms across English (`0–9`), Devanagari (`०–९`), and Bengali (`০–৯`) numerals.
-- **Editable Language Cards & WhatsApp Sharing:** Review and edit each translation, toggle a WhatsApp message bubble preview, optionally listen via browser text-to-speech, copy with one click, or open WhatsApp (`https://wa.me/?text=...`) with the reviewed text pre-filled.
+- **Editable Language Cards & Share to Chatbot:** Review and edit each translation, preview how it will appear as an official organisation broadcast (`Chatbot Preview`), optionally listen via browser text-to-speech, copy with one click, or click **Share to Chatbot** to publish it directly into the public chatbot conversation feed (with duplicate-publish prevention).
 - **Announcement History:** Searchable, category-filterable history persisted in `localStorage` with inline preview and reopen-to-share.
 
 ### Community AI Assistant
 - **Assistant Setup (`Assistant & Setup`):** Nontechnical configuration for assistant name, organisation identity, welcome message, supported languages (`English`, `Hindi`, `Bengali`), communication tone, and active/paused toggle.
 - **Approved Knowledge Base (`Knowledge Base`):** Structured text entries (title, programme category, description, important dates, eligibility, location & operating hours, contact details, instructions, and FAQs) with explicit **Published** vs **Draft** status. Draft entries are excluded on both client and server and are never sent to the chatbot.
-- **Grounded Multilingual Chat (`POST /api/chat`):** Answers strictly from published knowledge entries, cites matching programme sources, switches between English, Hindi, and Bengali on request, resists prompt injection, refuses to invent unknown details (such as unspecified fees), and safely handles empty knowledge bases.
+- **Gemini-Powered RAG Chat (`POST /api/chat`):** Separates retrieval (`server/lib/ragRetriever.ts`) from generation (`server/providers/chatProvider.ts`). Chunks approved knowledge entries and active announcements, resolves multi-turn pronoun and ordinal references (`"the second one"`, `"its eligibility"`), retrieves top-K multilingual chunks across English, Hindi, and Bengali via multi-field BM25F + cross-lingual concept expansion (with optional dense Gemini embedding reranking via `GEMINI_USE_EMBEDDINGS=true`), and synthesizes natural conversational answers with strict grounding, conflict detection, misleading-assumption correction, and source attribution.
 - **Website Chatbot Preview & Standalone Public View (`/chat`):** Preview conversations inside the NGO dashboard or open the clean standalone mobile-first public beneficiary view.
 - **One-Click Hope Foundation Demo:** Load the sample *Hope Foundation — Free Education Support* configuration and knowledge entries directly from the Dashboard, Assistant Setup, or Knowledge Base to test live grounded conversations.
 
 ### Channel Scope Boundary (WhatsApp)
-- **Available now:** Manual WhatsApp click-to-chat sharing for announcements (`wa.me`) and interactive **Website Chatbot** (`POST /api/chat`).
-- **Planned future release:** Connecting an NGO's WhatsApp Business number to reuse the same assistant configuration and `/api/chat` conversation logic. Automated WhatsApp Business API bot delivery is **not** implemented in this MVP.
+- **Available now:** Interactive **Website Chatbot** (`POST /api/chat`) with live official organisation announcement broadcasts (`Share to Chatbot`).
+- **Planned future release:** Connecting an NGO's WhatsApp Business number to reuse the same assistant configuration, RAG retrieval pipeline, and `/api/chat` engine. Automated WhatsApp Business API delivery is **not** implemented in this MVP.
 
 ---
 
@@ -108,7 +108,8 @@ npm run dev
 │   ├── translateHandler.ts               # Announcement translation orchestration
 │   ├── chatHandler.ts                    # Grounded assistant chat & draft isolation
 │   ├── lib/
-│   │   ├── assistantPrompt.ts            # Grounded, injection-resistant prompt builder
+│   │   ├── ragRetriever.ts               # Multilingual RAG chunker, query resolver & hybrid retriever
+│   │   ├── assistantPrompt.ts            # Grounded conversational RAG prompt builder
 │   │   └── parseLlmJson.ts               # Balanced-bracket tolerant LLM JSON parser
 │   └── providers/
 │       ├── types.ts                      # TranslationProvider interface
